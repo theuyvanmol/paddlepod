@@ -1,12 +1,6 @@
 /* PaddlePod staging: design polish (same brand, same layout) */
 body,p,li,a,input,select,textarea,button,.pp-lead,.elementor-widget-text-editor{font-family:"PPMona","Mona Sans",system-ui,sans-serif}
 h1,h2,h3,h4,.elementor-heading-title,.pp-title{font-family:"PPDyna","DynaPuff","PPMona",sans-serif!important}
-/* water layer in heroes */
-.fx-water{position:absolute;left:0;right:0;bottom:-2px;height:120px;z-index:2;pointer-events:none;overflow:hidden}
-.fx-water svg{position:absolute;bottom:0;left:0;width:200%;height:100%;animation:fxWave 14s linear infinite}
-.fx-water svg+svg{animation-duration:22s;animation-direction:reverse;opacity:.55;bottom:6px}
-@keyframes fxWave{to{transform:translateX(-50%)}}
-.fx-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.9}
 /* trust strip */
 .fx-trust{background:#00223a;color:#fff;position:relative;z-index:5;margin-top:-1px}
 .fx-trust ul{list-style:none;margin:0 auto;padding:26px 24px;max-width:1200px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center}
@@ -35,7 +29,6 @@ h1,h2,h3,h4,.elementor-heading-title,.pp-title{font-family:"PPDyna","DynaPuff","
 .fx-testi figcaption{font-weight:700;color:#309985}.fx-testi figcaption span{display:block;font-weight:500;color:#66788a;font-size:14px}
 .fx-testi .ph{position:absolute;top:10px;right:12px;background:#fde4e4;color:#b8322a;font:700 11px "PPMona",sans-serif;padding:3px 8px;border-radius:99px}
 /* photo frames */
-.pp-split .elementor-widget-image .elementor-widget-container{box-shadow:0 26px 52px rgba(0,34,58,.18)}
 /* mobile */
 .fx-sticky{display:none}
 @media (max-width:768px){
@@ -54,13 +47,22 @@ h1,h2,h3,h4,.elementor-heading-title,.pp-title{font-family:"PPDyna","DynaPuff","
 #uicore-page .pp-eyebrow,#uicore-page .pp-eyebrow *{font-family:"PPMona","Mona Sans",sans-serif!important;font-weight:800}
 @media (max-width:768px){#ppsw{left:8px!important;padding:4px 6px!important;gap:2px!important;max-width:calc(100vw - 16px)}#ppsw span,#ppsw a{display:none!important}#ppsw button{padding:6px 10px!important;font-size:11px!important}}
 
-/* hero video (YouTube, muted, looping, behind the headline; the photo shows first and on mobile) */
-.fx-yt{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:0;transition:opacity 1.4s;pointer-events:none}.fx-yt.on{opacity:1}
-.fx-yt iframe{position:absolute;top:50%;left:50%;width:max(100%,177.78vh);height:max(100%,56.25vw);min-width:100%;min-height:100%;transform:translate(-50%,-50%);border:0}
-.pp-hero::before{z-index:1}
 /* hero legibility: stronger scrim on the text side, narrower copy, soft shadow */
 .pp-hero::before{background:linear-gradient(96deg,rgba(0,34,58,.95) 0%,rgba(0,34,58,.86) 38%,rgba(0,34,58,.45) 66%,rgba(0,34,58,.12) 100%),linear-gradient(0deg,rgba(0,34,58,.55) 0%,rgba(0,34,58,0) 40%)!important}
 .pp-hero .elementor-heading-title{text-shadow:0 3px 18px rgba(0,22,40,.55)}
 .pp-hero .pp-lead,.pp-hero .pp-lead p{max-width:620px;text-shadow:0 2px 12px rgba(0,22,40,.6);line-height:1.6}
 .pp-hero .pp-btn-yellow::after{display:none}
 @media (max-width:768px){.pp-hero::before{background:linear-gradient(180deg,rgba(0,34,58,.82),rgba(0,34,58,.7) 60%,rgba(0,34,58,.55))!important}}
+
+/* hero: solid navy text side, photo on the right, nothing moving */
+.pp-hero::before{background:linear-gradient(90deg,#00223a 0%,#00223a 34%,rgba(0,34,58,.82) 48%,rgba(0,34,58,.18) 70%,rgba(0,34,58,0) 100%)!important}
+.pp-hero{background-position:70% center!important;background-size:cover!important}
+.pp-hero .elementor-heading-title{text-shadow:none}
+.pp-hero .pp-lead,.pp-hero .pp-lead p{max-width:560px;line-height:1.6}
+.fx-watch{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:10px;margin-left:14px;color:#fff;font:700 16px "PPMona",sans-serif;padding:12px 6px}
+.fx-watch span{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:#00223a;font-size:13px;padding-left:3px}
+.fx-watch:hover span{background:#fee003}.fx-watch:focus-visible{outline:3px solid #fee003;border-radius:99px}
+.fx-modal{position:fixed;inset:0;z-index:100001;background:rgba(0,22,40,.85);display:grid;place-items:center;padding:20px}
+.fx-modal-in{position:relative;width:min(960px,100%);aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden}.fx-modal iframe{width:100%;height:100%;border:0}
+.fx-x{position:absolute;right:10px;top:6px;z-index:2;all:unset;cursor:pointer;color:#fff;font:400 34px/1 sans-serif;padding:4px 10px;background:rgba(0,0,0,.4);border-radius:10px}
+@media (max-width:768px){.pp-hero::before{background:linear-gradient(180deg,rgba(0,34,58,.88),rgba(0,34,58,.8))!important}.fx-watch{margin-left:0}}

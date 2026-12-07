@@ -9,10 +9,10 @@ ready(()=>{
  const link=document.createElement('link');link.rel='stylesheet';link.href='/extras.css';document.head.appendChild(link);
  const foot=document.getElementById('uicore-tb-footer')||document.querySelector('footer');
  const heroes=[...document.querySelectorAll('.pp-hero')];
- /* hero water + optional video */
- const wave=c=>`<svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 60 C 120 20 240 100 360 60 S 600 20 720 60 S 960 100 1080 60 S 1320 20 1440 60 V120 H0Z" fill="${c}"/><path transform="translate(720 0)" d="M0 60 C 120 20 240 100 360 60 S 600 20 720 60 S 960 100 1080 60 S 1320 20 1440 60 V120 H0Z" fill="${c}" style="display:none"/></svg>`;
- heroes.forEach(h=>{if(h.querySelector('.fx-water'))return;const w=el(`<div class="fx-water">${wave('rgba(255,255,255,.22)')}</div>`);h.appendChild(w)});
- if(heroes[0]&&path==='/'&&!reduce&&innerWidth>768&&!(navigator.connection&&navigator.connection.saveData)){const wrap=el('<div class="fx-yt" aria-hidden="true"><iframe title="" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/etRPnb6dcGg?autoplay=1&mute=1&loop=1&playlist=etRPnb6dcGg&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1"></iframe></div>');heroes[0].insertBefore(wrap,heroes[0].firstChild);const f=wrap.firstChild;f.addEventListener('load',()=>setTimeout(()=>wrap.classList.add('on'),1800))}
+ /* hero: a calm "Watch the video" button instead of autoplay */
+ if(heroes[0]&&path==='/'){const bt=heroes[0].querySelector('.pp-btns,.elementor-widget-button')||heroes[0];const wb=el('<button type="button" class="fx-watch" aria-label="Watch the PaddlePod video"><span>&#9654;</span> Watch the video</button>');
+  const row=heroes[0].querySelector('.pp-btns');(row||bt).appendChild(wb);
+  wb.onclick=()=>{const m=el('<div class="fx-modal" role="dialog" aria-modal="true"><div class="fx-modal-in"><button class="fx-x" aria-label="Close">&times;</button><iframe allow="autoplay; encrypted-media; fullscreen" allowfullscreen src="https://www.youtube-nocookie.com/embed/etRPnb6dcGg?autoplay=1&rel=0&modestbranding=1" title="PaddlePod video"></iframe></div></div>');document.body.appendChild(m);const x=()=>m.remove();m.onclick=e=>{if(e.target===m||e.target.classList.contains('fx-x'))x()};document.addEventListener('keydown',function k(e){if(e.key==='Escape'){x();document.removeEventListener('keydown',k)}})}}
  /* trust strip + live places + help me choose + testimonials on the home page */
  if(path==='/'&&heroes[0]){
   const top=heroes[0].closest('.e-parent')||heroes[0];
