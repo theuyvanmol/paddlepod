@@ -1,6 +1,6 @@
 /* PaddlePod staging: booking system switch + integration (replaces the original staging.js) */
 (function(){
-if(!/^\/(account|book)\/(?!original)/.test(location.pathname)){const l=document.createElement('link');l.rel='stylesheet';l.href='/fx.css';document.head.appendChild(l);const j=document.createElement('script');j.src='/fx.js';document.head.appendChild(j)}
+if(!/^\/(account|book)\/(?!original)/.test(location.pathname)){const l=document.createElement('link');l.rel='stylesheet';l.href='/fx.css';document.head.appendChild(l);const j=document.createElement('script');j.src='/fx.js';document.head.appendChild(j);const x=document.createElement('script');x.src='/extras.js';document.head.appendChild(x)}
 const MODE=()=>{try{return localStorage.getItem('pp.mode')==='orig'?'orig':'new'}catch(e){return'new'}};
 const path=location.pathname;
 document.querySelectorAll('.uicore-toggle').forEach(b=>b.addEventListener('click',()=>{const m=document.querySelector('.uicore-mobile-menu-overflow');if(m)m.classList.toggle('staging-open');}));

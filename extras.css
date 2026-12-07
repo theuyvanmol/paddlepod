@@ -1,0 +1,55 @@
+/* PaddlePod staging: design polish (same brand, same layout) */
+body,p,li,a,input,select,textarea,button,.pp-lead,.elementor-widget-text-editor{font-family:"PPMona","Mona Sans",system-ui,sans-serif}
+h1,h2,h3,h4,.elementor-heading-title,.pp-title{font-family:"PPDyna","DynaPuff","PPMona",sans-serif!important}
+/* water layer in heroes */
+.fx-water{position:absolute;left:0;right:0;bottom:-2px;height:120px;z-index:2;pointer-events:none;overflow:hidden}
+.fx-water svg{position:absolute;bottom:0;left:0;width:200%;height:100%;animation:fxWave 14s linear infinite}
+.fx-water svg+svg{animation-duration:22s;animation-direction:reverse;opacity:.55;bottom:6px}
+@keyframes fxWave{to{transform:translateX(-50%)}}
+.fx-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.9}
+/* trust strip */
+.fx-trust{background:#00223a;color:#fff;position:relative;z-index:5;margin-top:-1px}
+.fx-trust ul{list-style:none;margin:0 auto;padding:26px 24px;max-width:1200px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center}
+.fx-trust b{display:block;font:700 40px/1.1 "PPDyna",sans-serif;color:#fee003}
+.fx-trust span{font-size:14.5px;opacity:.9}
+/* help me choose */
+.fx-help{padding:70px 24px;background:linear-gradient(180deg,#f4f7f9,#e6f6fb)}
+.fx-help-in{max-width:860px;margin:0 auto;background:#fff;border-radius:28px;padding:36px;box-shadow:0 24px 60px rgba(0,34,58,.12);position:relative;overflow:hidden}
+.fx-help-in::before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:#fee003;opacity:.35}
+.fx-help .e{font:700 13px/1 "PPMona",sans-serif;letter-spacing:.14em;color:#309985;text-transform:uppercase}
+.fx-help h2{margin:8px 0 6px;font-size:34px;color:#00223a}
+.fx-help .dots{display:flex;gap:6px;margin:14px 0 18px}.fx-help .dots i{flex:1;height:6px;border-radius:4px;background:#e6edf3}.fx-help .dots i.on{background:#00223a}
+.fx-help .opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.fx-help .opts button{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid #e1e8ee;border-radius:18px;padding:18px;font:600 17px "PPMona",sans-serif;color:#00223a;transition:transform .2s,border-color .2s,background .2s}
+.fx-help .opts button:hover{border-color:#00223a;transform:translateY(-3px);background:#fffbe0}.fx-help .opts button:focus-visible{outline:3px solid #fee003}
+.fx-help .opts small{display:block;font-weight:500;font-size:14px;color:#66788a;margin-top:4px}
+.fx-help .res{text-align:center;display:grid;gap:12px;justify-items:center;padding:8px 0}.fx-help .res .big{font:700 30px "PPDyna",sans-serif;color:#00223a}
+.fx-help .go{display:inline-block;background:#fee003;color:#00223a;font:700 17px "PPMona",sans-serif;border-radius:99px;padding:14px 28px;cursor:pointer;border:0;text-decoration:none}
+.fx-help .back{background:none;border:0;color:#66788a;cursor:pointer;font:600 14px "PPMona",sans-serif;margin-top:14px}
+/* testimonials */
+.fx-testi{padding:70px 24px;background:#fff}
+.fx-testi h2{text-align:center;font-size:34px;color:#00223a;margin:0 0 6px}.fx-testi .s{text-align:center;color:#66788a;margin:0 0 28px}
+.fx-testi .g{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1100px;margin:0 auto}
+.fx-testi figure{margin:0;background:#f4f7f9;border-radius:22px;padding:26px;position:relative;border-top:6px solid var(--c,#fee003)}
+.fx-testi blockquote{margin:0 0 14px;font-size:17px;line-height:1.55;color:#00223a}
+.fx-testi figcaption{font-weight:700;color:#309985}.fx-testi figcaption span{display:block;font-weight:500;color:#66788a;font-size:14px}
+.fx-testi .ph{position:absolute;top:10px;right:12px;background:#fde4e4;color:#b8322a;font:700 11px "PPMona",sans-serif;padding:3px 8px;border-radius:99px}
+/* photo frames */
+.pp-split .elementor-widget-image .elementor-widget-container{box-shadow:0 26px 52px rgba(0,34,58,.18)}
+/* mobile */
+.fx-sticky{display:none}
+@media (max-width:768px){
+ .fx-trust ul{grid-template-columns:repeat(2,1fr)}.fx-trust b{font-size:32px}
+ .fx-help-in{padding:24px}.fx-help .opts{grid-template-columns:1fr}.fx-help h2,.fx-testi h2{font-size:27px}
+ .fx-testi .g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:12px;margin:0 -24px;padding-left:24px;padding-right:24px}.fx-testi figure{flex:0 0 82%;scroll-snap-align:center}
+ .pp-grid-4{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px!important;padding-bottom:14px}.pp-grid-4>*{flex:0 0 78%;scroll-snap-align:center}
+ .fx-sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9990;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(0,34,58,.96);backdrop-filter:blur(8px)}
+ .fx-sticky a{flex:1;text-align:center;border-radius:99px;padding:14px;font:700 16px "PPMona",sans-serif;text-decoration:none}.fx-sticky .y{background:#fee003;color:#00223a}.fx-sticky .l{border:2px solid #fff;color:#fff}
+ body{padding-bottom:76px}#ppsw{bottom:84px!important}
+}
+
+#uicore-page *:not(.uicore-icon):not([class*="icon"]):not(i):not(svg *){font-family:"PPMona","Mona Sans",system-ui,sans-serif}
+#uicore-page h1,#uicore-page h2,#uicore-page h3,#uicore-page h4,#uicore-page .elementor-heading-title,#uicore-page .pp-title,#uicore-page .fx-trust b,#uicore-page .fx-help h2{font-family:"PPDyna","DynaPuff","PPMona",sans-serif!important}
+
+#uicore-page .pp-eyebrow,#uicore-page .pp-eyebrow *{font-family:"PPMona","Mona Sans",sans-serif!important;font-weight:800}
+@media (max-width:768px){#ppsw{left:8px!important;padding:4px 6px!important;gap:2px!important;max-width:calc(100vw - 16px)}#ppsw span,#ppsw a{display:none!important}#ppsw button{padding:6px 10px!important;font-size:11px!important}}
