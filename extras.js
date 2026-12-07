@@ -12,7 +12,7 @@ ready(()=>{
  /* hero water + optional video */
  const wave=c=>`<svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 60 C 120 20 240 100 360 60 S 600 20 720 60 S 960 100 1080 60 S 1320 20 1440 60 V120 H0Z" fill="${c}"/><path transform="translate(720 0)" d="M0 60 C 120 20 240 100 360 60 S 600 20 720 60 S 960 100 1080 60 S 1320 20 1440 60 V120 H0Z" fill="${c}" style="display:none"/></svg>`;
  heroes.forEach(h=>{if(h.querySelector('.fx-water'))return;const w=el(`<div class="fx-water">${wave('rgba(255,255,255,.22)')}</div>`);h.appendChild(w)});
- if(heroes[0]&&path==='/'&&!reduce){fetch('/wp-content/uploads/hero.mp4',{method:'HEAD'}).then(r=>{if(r.ok&&/video/.test(r.headers.get('content-type')||'')){const v=document.createElement('video');v.className='fx-vid';v.src='/wp-content/uploads/hero.mp4';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;heroes[0].insertBefore(v,heroes[0].firstChild);v.play().catch(()=>{})}}).catch(()=>{})}
+ if(heroes[0]&&path==='/'&&!reduce&&innerWidth>768&&!(navigator.connection&&navigator.connection.saveData)){const wrap=el('<div class="fx-yt" aria-hidden="true"><iframe title="" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/etRPnb6dcGg?autoplay=1&mute=1&loop=1&playlist=etRPnb6dcGg&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1"></iframe></div>');heroes[0].insertBefore(wrap,heroes[0].firstChild);const f=wrap.firstChild;f.addEventListener('load',()=>setTimeout(()=>wrap.classList.add('on'),1800))}
  /* trust strip + live places + help me choose + testimonials on the home page */
  if(path==='/'&&heroes[0]){
   const top=heroes[0].closest('.e-parent')||heroes[0];
