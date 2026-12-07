@@ -1,18 +1,19 @@
-# PaddlePod staging with the new booking system (test build)
+# PaddlePod staging with the new booking system
 
-Based on the original staging revision 4f53d660. Deploy exactly as before (Vercel, "Other" framework, no build command, output directory `.`). Keep deployment protection ON. Do not connect the live domain.
+Static site (no build step). Output directory `.`, framework "Other". Deployment Protection should stay on.
 
-## What is new
-- `/book/`  redesigned booking page (parallax). `/book/original/` is the original booking page, kept for comparison.
-- Every "Book" button opens the new booking screen, preset for the page you are on (Baby page opens Baby classes, Play opens play, and so on).
-- Booking blocks with live places on Home, Swim, Learn to swim, each Nemo page, Play, Venues. Customer zone has "My bookings" (move, cancel).
-- The contact, find-my-class and newsletter forms now save enquiries instead of showing the staging alert.
-- Bottom-left switch: **New system / Original** (per browser). Original sends every Book button to the original page.
-- `/staff/` staff area: bookings and availability, age-gap checks, waiting list and move requests, class ages at next term, enquiries, teacher profiles (observation form, teacher matrix, coordinator log, training and goals), themes for CPD, rota with weekly plans.
+## Where things are
+- `/` and every other page: the PaddlePod staging website. A pill at the bottom left switches **New system / Original** for the booking links until go-live.
+- `/book/`: the new booking and ordering page. `/book/original/`: the original booking prototype, kept for comparison.
+- `/account/`: the PaddlePod booking system (the same one at primo-mc.com/paddlepodlogin). Switch between Parent, Super admin, Admin and Teacher at the top. Direct links: `/account/#admin-dash`, `#parent-home`, `#teacher-today`.
 
-## How testing works
-All data is stored in the browser (localStorage) and shared between the website pages and `/staff/` on the same site, so a booking made on a phone appears in the staff area **on that same phone/browser**. It is not shared between devices yet. No payment is taken and no email or text is sent. Use "Reset test data" in the staff area to clear.
-`pp/store.js` is the single data layer; replace its functions with calls to a real database to share data between devices.
+## New in this version (from the latest feedback)
+Staff details > pick a teacher gives one profile with: Observations (the PaddlePod observation form and scores), Teacher matrix (shadowed, taught with support, signed off, for every stage incl. SwimFit and SEND), Coordinator log (concerns and praise, follow-ups flagged to the next coordinator, teacher can respond), Training and goals, Certificates.
+- Themes and CPD: common themes from observations and the log, group CPD ideas, one-to-one support, good practice to share.
+- Lesson plans: schemes of work linked to every class on the rota, a safety week switch, plan versions, resources library. Teachers see the plan for their classes.
+- Retention: stay, move or leave by teacher, age group and stage, with reasons (sample figures for now).
+- Waiting lists: Move requests (current swimmers wanting another day, time or venue), Ready to move up (passed their stage), Demand by stage, day and venue.
+- Class ages: how old each Baby and Toddler class will be next term, Mark as moving up, and a booking checker that flags an age gap over 6 months or a child too young for the next class.
 
-## Files
-`pp/store.js` data and rules · `pp/book.js`, `pp/book.css` booking screen · `pp/page.js`, `pp/page.css` /book/ page · `staff/` staff area · `staging.js` integration and switch.
+## Testing notes
+Observations, coordinator log, matrix, plans, move requests and class settings you enter are saved in your own browser (not shared between devices). The rest of the prototype is sample data and resets on reload. "Load example data" on Staff details fills in sample observations and log entries, and "Remove example data" clears them. No payments, emails or texts are sent.
