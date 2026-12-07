@@ -19,7 +19,7 @@ ready(()=>{
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('fx-in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
  $$('.fx-r').forEach(el=>io.observe(el));
  /* hero bubbles */
- $$('.pp-hero').forEach(h=>{for(let i=0;i<9;i++){const b=document.createElement('span');b.className='fx-bub';const s=14+Math.random()*46;b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*96}%;top:${10+Math.random()*80}%;--fd:${7+Math.random()*7}s;--fl:${-Math.random()*8}s`;h.appendChild(b)}});
+ $$('.pp-hero').forEach(h=>{for(let i=0;i<9;i++){const b=document.createElement('span');b.className='fx-bub';const s=14+Math.random()*46;b.style.cssText=`width:${s}px;height:${s}px;left:${(innerWidth>768?52:5)+Math.random()*(innerWidth>768?44:90)}%;top:${10+Math.random()*80}%;--fd:${7+Math.random()*7}s;--fl:${-Math.random()*8}s`;h.appendChild(b)}});
  /* parallax */
  const imgs=$$('.elementor-widget-image img'),heros=$$('.pp-hero'),deco=$$('.pp-rings,.pp-ripples');
  let tick=false;

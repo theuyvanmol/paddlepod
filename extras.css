@@ -58,3 +58,9 @@ h1,h2,h3,h4,.elementor-heading-title,.pp-title{font-family:"PPDyna","DynaPuff","
 .fx-yt{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:0;transition:opacity 1.4s;pointer-events:none}.fx-yt.on{opacity:1}
 .fx-yt iframe{position:absolute;top:50%;left:50%;width:max(100%,177.78vh);height:max(100%,56.25vw);min-width:100%;min-height:100%;transform:translate(-50%,-50%);border:0}
 .pp-hero::before{z-index:1}
+/* hero legibility: stronger scrim on the text side, narrower copy, soft shadow */
+.pp-hero::before{background:linear-gradient(96deg,rgba(0,34,58,.95) 0%,rgba(0,34,58,.86) 38%,rgba(0,34,58,.45) 66%,rgba(0,34,58,.12) 100%),linear-gradient(0deg,rgba(0,34,58,.55) 0%,rgba(0,34,58,0) 40%)!important}
+.pp-hero .elementor-heading-title{text-shadow:0 3px 18px rgba(0,22,40,.55)}
+.pp-hero .pp-lead,.pp-hero .pp-lead p{max-width:620px;text-shadow:0 2px 12px rgba(0,22,40,.6);line-height:1.6}
+.pp-hero .pp-btn-yellow::after{display:none}
+@media (max-width:768px){.pp-hero::before{background:linear-gradient(180deg,rgba(0,34,58,.82),rgba(0,34,58,.7) 60%,rgba(0,34,58,.55))!important}}
