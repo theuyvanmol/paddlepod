@@ -4,7 +4,8 @@ Static site (no build step). Output directory `.`, framework "Other". Deployment
 
 ## Where things are
 - `/` and every other page: the PaddlePod staging website. A pill at the bottom left switches **New system / Original** for the booking links until go-live.
-- `/book/`: the new booking and ordering page. `/book/original/`: the original booking prototype, kept for comparison.
+- `/book/`: the new website booking page (parallax design) and the booking overlay used on every page. It uses the same timetable as the portal, so places, waiting lists and age checks match. `/book/original/`: the original staging booking page. `/book/prototype/`: the earlier PRIMO 'Book and order' prototype.
+- Website bookings appear in the portal: Admin > Website bookings (with age-gap checks), the class register and timetable, Waiting lists, Tasks, and Parent > Lessons. Cancelling in the portal frees the place on the website. Same browser only for now.
 - `/account/`: the PaddlePod booking system (the same one at primo-mc.com/paddlepodlogin). Switch between Parent, Super admin, Admin and Teacher at the top. Direct links: `/account/#admin-dash`, `#parent-home`, `#teacher-today`.
 
 ## New in this version (from the latest feedback)

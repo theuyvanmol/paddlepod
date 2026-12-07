@@ -264,7 +264,7 @@ const NEXT={b1:'b2',b2:'t1',t1:'t2',t2:'nr'};
 const RNG={b1:[0,9],b2:[9,18],t1:[18,30],t2:[30,36],nr:[36,60]};
 const SNM=k=>ST_NAME({st:k});
 const mAt=(m,addM)=>m+addM;
-function classAges(c){const r=RNG[c.st],base=r[0]+H(c.id)%Math.max(1,(r[1]-r[0])-5);return c.sw.map((s,i)=>({n:s.n,m:Math.min(r[1]+1,base+H(c.id+s.n)%7+(i===0&&H(c.id)%4===0?4:0))}))}
+function classAges(c){if(window.PPCLS)return PPCLS.classAges(c);const r=RNG[c.st],base=r[0]+H(c.id)%Math.max(1,(r[1]-r[0])-5);return c.sw.map((s,i)=>({n:s.n,m:Math.min(r[1]+1,base+H(c.id+s.n)%7+(i===0&&H(c.id)%4===0?4:0))}))}
 const gapOf=a=>a.length?Math.max(...a.map(x=>x.m))-Math.min(...a.map(x=>x.m)):0;
 const monthsTo=(TERM_MONTHS=2)=>TERM_MONTHS;
 const BTC=()=>window.PPT?PPT.classesFor(0).filter(c=>BT.includes(c.st)&&!c.cancelled):[];
@@ -339,13 +339,57 @@ document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&['f3Rg',
 const _cm=ACT.changeGo;
 if(_cm){ACT.changeGo=function(){const r=_cm.apply(this,arguments);try{const rq=S.changeReqs[0];if(rq&&/toddler|18/i.test(rq.to+rq.from)){addTask(`Check age gap for ${rq.sw}'s class change to ${rq.to} (18 to 30 month classes must stay within 6 months)`,'Becky Hall','High');save()}}catch(e){}return r}}
 
+
+/* ---------- website bookings flow into the portal ---------- */
+G.webSeen=G.webSeen||{};
+const WK='pp.store.v3';
+const webData=()=>{try{const x=JSON.parse(localStorage.getItem(WK));return x&&x.v===3?x:{bookings:[],waits:[],enquiries:[]}}catch(e){return{bookings:[],waits:[],enquiries:[]}}};
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function syncWeb(){
+  const W=webData();let changed=false;
+  W.bookings.forEach(b=>{
+    const c=b.kind==='lesson'&&window.PPT?PPT.findC(b.sessionId):null;
+    if(c){const has=c.sw.some(x=>x.web===b.ref);
+      if(b.status==='cancelled'&&has){c.sw=c.sw.filter(x=>x.web!==b.ref);changed=true}
+      else if(b.status!=='cancelled'&&!has){b.swimmers.forEach(k=>c.sw.push({n:k.name,age:Math.floor((k.age||0)/12)>=2?Math.floor(k.age/12)+' years':(k.age||0)+' months',tag:'Web',att:null,web:b.ref}));changed=true}}
+    if(!G.webSeen[b.id]&&b.status!=='cancelled'){G.webSeen[b.id]=1;changed=true;
+      logIt('Website','Booking',`${b.parent&&b.parent.name||'A parent'} booked ${b.title} (${b.ref})`);
+      if(b.status==='check')addTask(`Check website booking ${b.ref}: ${(b.flags[0]||{}).text||'needs a check'}`,'Becky Hall','High')}});
+  W.waits.forEach(w=>{if(G.webSeen[w.id])return;G.webSeen[w.id]=1;changed=true;
+    const who=(w.swimmers||[]).map(x=>x.name).join(', ')||'Family',par=(w.parent&&w.parent.name)||'Website';
+    if(w.type==='move'){const b=W.bookings.find(x=>x.id===w.bookingId);G.moves.push({id:w.id,sw:b?b.swimmers.map(x=>x.name).join(', '):who,cur:b?`${b.title} · ${fd(b.date)} ${b.time} · ${b.venue}`:'',want:`${w.day==='any'?'Any day':w.day} at ${w.venue==='Any'?'either venue':w.venue}`,stage:(b&&b.stage)||'J - Stage 3',day:w.day==='weekend'?'Sat':w.day==='weekday'?'Mon':'Any',venue:w.venue==='Any'?'Killingworth':w.venue,from:'Website',st:'Waiting'})}
+    else{const sn=w.sessionId&&window.PPT?PPT.findC(w.sessionId):null;const slot=sn?`${DN[sn.d]} ${PPT.hm(sn.t)}`:'';const cls=w.title||'Class';const v=sn?sn.v:(w.venue||'');
+      let e=F.wl.find(x=>x.cls===cls&&x.slot===slot&&x.v===v);if(!e){e={cls,slot,v,sp:0,hide:false,q:[]};F.wl.push(e)}e.q.push([who,par,'Website'])}
+    logIt('Website','Booking',`${par} joined a ${w.type==='move'?'move request':'waiting list'}`)});
+  W.enquiries.forEach(q=>{if(G.webSeen[q.id])return;G.webSeen[q.id]=1;changed=true;S.enq.unshift({id:Date.now()+Math.floor(Math.random()*999),name:q.name||'Website visitor',subject:q.form||'Website form',src:'Website form',age:'Just now',hrs:0,body:Object.values(q.fields||{}).filter(Boolean).join(' · ')+(q.email?' ('+q.email+')':'')})});
+  if(changed)save();return changed}
+A.web=function(){
+  syncWeb();const W=webData(),bs=W.bookings;
+  const chk=bs.filter(b=>b.status==='check');
+  return {eb:'Bookings',h:'Website bookings',sub:'Everything booked on the PaddlePod website. Lessons also appear on the class register and the timetable.',body:`
+  ${!bs.length?`<div class="alert t-blue">${ico('info')}<div class="grow"><b>No website bookings yet.</b> Make one on the <a href="/book/" target="_blank"><b>website booking page</b></a> and it appears here straight away. Same browser only for now.</div></div>`:''}
+  ${chk.length?`<div class="alert t-amber">${ico('alert')}<div class="grow"><b>${chk.length} booking${chk.length>1?'s need':' needs'} a check.</b> Age gap, or a child outside the class age range.</div></div>`:''}
+  <div class="card"><div class="ch"><div><h3>Bookings</h3><span class="sub">${bs.filter(b=>b.status!=='cancelled').length} active</span></div><a class="btn sm ghost" href="/book/" target="_blank">Open the website booking page</a></div>
+  ${bs.map(b=>`<div class="row"><div class="grow"><b>${E(b.title)}</b> <span class="sub">${E(b.ref)} · ${E(b.venue)} · ${fd(b.date)} ${E(b.time)}</span><div class="sub">${E((b.swimmers||[]).map(x=>x.name).join(', ')||'Family')} · ${E(b.parent&&b.parent.name||'')} ${E(b.parent&&b.parent.email||'')}</div>${(b.flags||[]).map(f=>`<div class="note" style="margin-top:6px">${ico('alert',16)} ${E(f.text)}</div>`).join('')}</div><span class="pill ${b.status==='cancelled'?'grey':b.status==='check'?'amber':'green'}">${b.status==='check'?'Needs a check':b.status==='cancelled'?'Cancelled':'Confirmed'}</span>${b.status==='check'?`<button class="btn sm navy" data-a="f3WebOk" data-id="${b.id}">Checked, fine</button>`:''}${b.status!=='cancelled'?`<button class="btn sm ghost" data-a="f3WebX" data-id="${b.id}">Cancel</button>`:''}</div>`).join('')||'<div class="empty">Nothing yet.</div>'}</div>
+  ${W.waits.length?`<div class="card"><div class="ch"><h3>Waiting list and move requests from the website</h3></div>${W.waits.map(w=>`<div class="row"><div class="grow"><b>${E(w.title||'Request')}</b><div class="sub">${w.type==='move'?'Move request':'Waiting list'} · ${E((w.parent&&w.parent.name)||'')}</div></div></div>`).join('')}<p class="note" style="margin-top:10px">${ico('info',16)} These are also on the Waiting lists page.</p></div>`:''}`}};
+const wsave=fn=>{const x=webData();fn(x);try{localStorage.setItem(WK,JSON.stringify(x))}catch(e){}};
+Object.assign(ACT,{f3WebOk(d){wsave(x=>{const b=x.bookings.find(y=>y.id===d.id);if(b)b.status='confirmed'});render();toast('Marked as checked.')},
+ f3WebX(d){wsave(x=>{const b=x.bookings.find(y=>y.id===d.id);if(b)b.status='cancelled'});syncWeb();render();toast('Cancelled. The place is free again on the timetable and the website.')}});
+/* parent portal: show the website bookings */
+const _pl=P.lessons;
+P.lessons=function(){const v=_pl();syncWeb();const bs=webData().bookings.filter(b=>b.status!=='cancelled');
+  v.body+=`<div class="card"><div class="ch"><div><h3>Booked on the website</h3><span class="sub">Bookings you made on this device through the PaddlePod website.</span></div><a class="btn sm navy" href="/book/">Book another</a></div>${bs.map(b=>`<div class="row"><div class="grow"><b>${E(b.title)}</b><div class="sub">${fd(b.date)} at ${E(b.time)} · ${E(b.venue)} · ${E((b.swimmers||[]).map(x=>x.name).join(', ')||'Family')}</div></div><span class="pill ${b.status==='check'?'amber':'green'}">${b.status==='check'?'Being checked':'Confirmed'}</span></div>`).join('')||'<div class="empty">Nothing booked on the website yet.</div>'}</div>`;return v};
+const _rs=render;render=function(sc){try{syncWeb()}catch(e){}_rs(sc)};
+window.addEventListener('storage',e=>{if(e.key===WK){syncWeb();render()}});
+
+ACT.bookModal=function(){location.href='/book/'};
 /* ---------- navigation ---------- */
 const ins=(nv,after,item)=>{if(nv.some(n=>n[0]===item[0]))return;const i=nv.findIndex(n=>n[0]===after);nv.splice(i<0?nv.length:i+1,0,item)};
 [NAV.super,NAV.admin].forEach(nv=>{
   ins(nv,'people',['themes','Themes and CPD','chart']);ins(nv,'themes',['sow','Lesson plans','doc']);
-  ins(nv,'waitlist',['classages','Class ages','cal']);ins(nv,'movers',['retention','Retention','users']);
+  ins(nv,'cust',['web','Website bookings','cal',()=>webData().bookings.filter(b=>b.status==='check').length]);ins(nv,'waitlist',['classages','Class ages','cal']);ins(nv,'movers',['retention','Retention','users']);
 });
-SHORT.themes='Themes';SHORT.sow='Plans';SHORT.classages='Ages';SHORT.retention='Retention';
+SHORT.web='Website';SHORT.themes='Themes';SHORT.sow='Plans';SHORT.classages='Ages';SHORT.retention='Retention';
 const _r=render;render=function(sc){if(S.view==='people'&&G.form&&['admin','super'].includes(S.role)){const v=obsForm();const keep=VIEWS[S.role].people;VIEWS[S.role].people=()=>v;try{_r(sc)}finally{VIEWS[S.role].people=keep}}else _r(sc)};
 const h=window.__h0||'';if(h){const p=h.slice(1).split('-');if(VIEWS[p[0]]&&VIEWS[p[0]][p[1]]){S.role=p[0];S.view=p[1]}}
 render();

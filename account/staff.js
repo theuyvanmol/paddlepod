@@ -1,7 +1,7 @@
 /* PaddlePod staff workspace: venue timetable (prototype, sample data) */
 (function(){
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DAYF=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-const MON0=new Date(2026,10,2),TODAY={w:0,d:2,m:16*60+40};
+const MON0=new Date(2026,11,7),TODAY={w:0,d:0,m:10*60};
 const STAGES=[['b1','Baby 0-9 months','#8FD0F0',6,'0 to 9 months','baby'],['b2','Baby 9-18 months','#5BB5E6',6,'9 to 18 months','baby'],['t1','Toddler 18-30 months','#5CCBB5',6,'18 to 30 months','tod'],['t2','Toddler 30-36 months','#2FA896',6,'30 to 36 months','tod'],
  ['nr','Nemo 3+ Red','#EF6B6B',6,'3+ years','nemo'],['no','Nemo 3+ Orange','#F5A04A',6,'3+ years','nemo'],['ny','Nemo 3+ Yellow','#F2CB4D',6,'3+ years','nemo'],['ng','Nemo 3+ Green','#7BC06A',6,'3+ years','nemo'],['nb','Nemo 3+ Blue','#5F8FE0',6,'3+ years','nemo'],
  ['s1','Stage 1','#F7D26B',6,'5 years','s14'],['s2','Stage 2','#F6B45A',6,'6 years','s14'],['s3','Stage 3','#F39A6B',6,'6 years','s14'],['s4','Stage 4','#EC7F8E',6,'7 years','s14'],
