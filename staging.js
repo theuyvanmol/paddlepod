@@ -3,7 +3,7 @@
 if(!/^\/(account|book)\/(?!original)/.test(location.pathname)){const l=document.createElement('link');l.rel='stylesheet';l.href='/fx.css';document.head.appendChild(l);const j=document.createElement('script');j.src='/fx.js';document.head.appendChild(j);const x=document.createElement('script');x.src='/extras.js';document.head.appendChild(x)}
 const MODE=()=>{try{return localStorage.getItem('pp.mode')==='orig'?'orig':'new'}catch(e){return'new'}};
 const path=location.pathname;
-document.querySelectorAll('.uicore-toggle').forEach(b=>b.addEventListener('click',()=>{const m=document.querySelector('.uicore-mobile-menu-overflow');if(m)m.classList.toggle('staging-open');}));
+/* mobile menu: built in extras.js (the theme's own menu script is not part of this static mirror) */
 const isBookLink=a=>/book a|book now|book an|book pool|book your|book your first|find a swimming class|book session|gift voucher/i.test(a.textContent)||/\/book\/?$/.test(a.getAttribute('href')||'');
 function ctx(a){const t=(a.textContent||'').toLowerCase().trim();const o={};
  if(/\/play\//.test(path))o.kind='play';
@@ -21,14 +21,14 @@ function init(){
  document.querySelectorAll('a').forEach(a=>{if(isBookLink(a)&&!/#|\/account|customer-zone/.test(a.getAttribute('href')||'x')||/\/book\/?$/.test(a.getAttribute('href')||'')){a.setAttribute('href',mode==='orig'?'/book/original/':'/book/');a.removeAttribute('target')}});
  if(mode==='new'){document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.getAttribute('href')||'';if(/^\/book\/?$/.test(h)&&!a.closest('#bk')){e.preventDefault();e.stopPropagation();PPBook.open(ctx(a))}},true)}
  /* switch */
- const sw=document.createElement('div');sw.id='ppsw';sw.innerHTML='<span>Booking</span><button data-m="new" class="'+(mode==='new'?'on':'')+'">New system</button><button data-m="orig" class="'+(mode==='orig'?'on':'')+'">Original</button><a href="/account/#parent-home">Parent portal</a><a href="/account/#admin-dash">Staff portal</a>';
- sw.onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('pp.mode',b.dataset.m)}catch(x){}location.reload()};document.body.appendChild(sw);
+ const sw=document.createElement('div');sw.id='ppsw';sw.innerHTML='<button class="tg" aria-expanded="false" title="Staging tools">Staging</button><div class="op"><span>Private staging · no live transactions</span><button data-m="new" class="'+(mode==='new'?'on':'')+'">New system</button><button data-m="orig" class="'+(mode==='orig'?'on':'')+'">Original</button><a href="/account/#parent-home">Parent portal</a><a href="/account/#admin-dash">Staff portal</a></div>';
+ sw.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('tg')){const o=sw.classList.toggle('open');b.setAttribute('aria-expanded',o);return}try{localStorage.setItem('pp.mode',b.dataset.m)}catch(x){}location.reload()};document.body.appendChild(sw);
  if(mode!=='new')return;
  /* page blocks */
  const foot=document.getElementById('uicore-tb-footer')||document.querySelector('footer');
  const add=(o,cls)=>{if(!foot)return;const h=document.createElement('section');h.className='ppw';foot.parentNode.insertBefore(h,foot);PPBook.widget(h,o);return h};
  const L={kind:'lesson',eyebrow:'BOOK A CLASS',title:'Next lesson places',sub:'Live places across both venues. Pick one and you are booked in two minutes.'};
- const W={kind:'open',eyebrow:'PAY AS YOU GO',title:'Fancy a splash today?',sub:'Open swims from £3.75 per person. No booking fee.'};
+ const W={kind:'open',eyebrow:'PAY AS YOU GO',title:'Next open swims',sub:'Open swims from £3.75 per person. No booking fee.'};
  const P={kind:'play',eyebrow:'PLAY AND SENSORY',title:'Play areas and calm pool sensory',sub:'Play areas are drop-in. Pool sensory sessions can be booked here.',count:3};
  const pg=path.replace(/\/$/,'')||'/';
  if(pg==='/')add(L)&&add(W);
@@ -39,7 +39,7 @@ function init(){
  else if(/preschool-swimming/.test(pg))add(Object.assign({},L,{title:'Next pre-school class places',stage:'grp:PS',grp:'PS'}));
  else if(/junior-swimming/.test(pg))add(Object.assign({},L,{title:'Next junior class places',stage:'grp:J',grp:'J'}));
  else if(/^\/play/.test(pg)){add(Object.assign({},P,{kind:'sensory',title:'Pool sensory sessions',eyebrow:'BOOK ONLINE'}))}
- else if(pg==='/venues'){PP.VENUES.forEach(v=>add(Object.assign({},L,{venue:v,title:v+': next lesson places',count:3})))}
+ else if(pg==='/venues'){PP.VENUES.forEach(v=>add(Object.assign({},L,{venue:v,title:v+': next lesson places',sub:'Live places at PaddlePod '+v+'. Pick one and you are booked in two minutes.',count:3})))}
  else if(pg==='/customer-zone'){const h=document.createElement('section');h.className='ppw';foot.parentNode.insertBefore(h,foot);myBookings(h)}
  /* forms: save enquiries so the team sees them in the staff area */
  document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;const d={};new FormData(f).forEach((v,k)=>{if(!/nonce|_wp|__fluent|http_referer/.test(k))d[k]=v});

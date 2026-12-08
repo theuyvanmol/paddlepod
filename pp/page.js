@@ -25,3 +25,6 @@ let tk=0,mx=0;addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5);if
  document.querySelector('.h').classList.toggle('solid',true)}
 addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(frame)},{passive:true});addEventListener('resize',frame);frame();
 })();
+
+/* polish v2: mobile menu */
+(function(){const h=document.querySelector('.h'),b=h&&h.querySelector('.hamb');if(!b)return;b.addEventListener('click',()=>{const o=h.classList.toggle('mopen');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu')});h.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>h.classList.remove('mopen')))})();

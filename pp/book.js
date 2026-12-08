@@ -18,7 +18,7 @@ function sum(){const s=sess();const who=chosen().map(k=>k.name).join(', ');
  return `<div class="bk-sum"><h3>Your booking</h3><div class="ln"><span>${esc(P.KINDS.find(k=>k.id===st.kind).name)}</span><span>${esc(st.venue)}</span></div>
  <div class="ln"><span>${s?fmtD(s.date)+' · '+s.time:'Pick a session'}</span><span>${s?esc(s.title):''}</span></div>
  <div class="ln"><span>Who</span><span>${who?esc(who):'Not chosen yet'}${st.kind!=='lesson'&&st.adults?' + '+st.adults+' adult'+(st.adults>1?'s':''):''}</span></div>
- <div class="ln"><span>Booking fee</span><span>£0.00</span></div><div class="ln tot"><span>Total</span><span>${s&&s.left<1?'On waiting list':money(total())}</span></div>
+ <div class="ln"><span>Booking fee</span><span>£0.00</span></div><div class="ln tot"><span>Total</span><span>${s&&s.left<1?'On waiting list':s&&s.price&&!total()?money(s.price)+(s.kind==='family'?' per area':s.kind==='lesson'?' per swimmer':' per person'):money(total())}</span></div>
  <p class="em">No booking fee. Test mode: no payment is taken.</p></div>`}
 function steps(){return ['Choose','Who’s coming','Check','Done'].map((x,i)=>`<span class="${i===st.step?'on':i<st.step?'done':''}"><b>${i<st.step?'✓':i+1}</b>${x}</span>`).join('')}
 
@@ -111,7 +111,7 @@ function bind(e){
 
 /* inline widget: next available sessions */
 function widget(host,o){
- const venues=o.venue?[o.venue]:P.VENUES;let cards=[];venues.forEach(v=>{P.nextSessions(o.kind,v,o.count||3,o.stage).forEach(s=>cards.push(s))});cards.sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1);cards=cards.slice(0,o.count||4);
+ const venues=o.venue?[o.venue]:P.VENUES;let cards=[];venues.forEach(v=>{P.nextSessions(o.kind,v,(o.count||3)*3,o.stage).forEach(s=>cards.push(s))});cards.sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1);const open_=cards.filter(s=>s.left>0);if(open_.length)cards=open_;cards=cards.slice(0,o.count||4);
  host._o=o;host.setAttribute('data-ppw','1');host.innerHTML=`<div class="ppw-in"><div class="e">${esc(o.eyebrow||'BOOK ONLINE')}</div><h2>${esc(o.title||'Next available')}</h2><p class="s">${esc(o.sub||'Live places. Book in two minutes, no booking fee.')}</p><div class="ppw-g">${cards.map(s=>{const lc=s.left===0?'full':s.left<=3?'low':'',lt=s.left===0?'Full':s.left<=3?'Only '+s.left+' left':s.left+' places';return `<div class="ppw-c"><span class="d">${fmtD(s.date)} · ${s.time}</span><b>${esc(s.title)}</b><small>${esc(s.venue)}${s.price?' · '+money(s.price):''}</small><span class="bk-left ${lc}">${lt}</span><button data-ws="${esc(s.id)}">${s.left?'Book this':'Join waiting list'}</button></div>`}).join('')||'<p>No sessions found.</p>'}</div>
  <div class="ppw-more"><button class="y" data-wk="${o.kind}" data-wv="${o.venue||''}" data-wst="${esc(o.stage||'')}">See all times and book</button></div></div>`;
  host.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ws)open({sessionId:b.dataset.ws});if(b.dataset.wk)open({kind:b.dataset.wk,venue:b.dataset.wv||'Killingworth',grp:o.grp||'all'})}}

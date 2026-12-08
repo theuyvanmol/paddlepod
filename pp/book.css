@@ -71,3 +71,12 @@
 .bk-ses{grid-template-columns:60px 1fr}.bk-ses .rt{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
 .bk-g2,.bk-g3,.bk-pick{grid-template-columns:1fr}.bk-flow{grid-template-columns:1fr 1fr}.bk-card{padding:16px}.bk-top{padding:10px 14px}.bk-top .tag{font-size:9px}.bk-btn{width:100%}.bk-day{min-width:70px}
 #ppsw{left:8px;right:8px;bottom:8px;justify-content:center}#ppsw span{display:none}.ppw-in{padding:22px}}
+
+/* polish v2: compact staging switch */
+.staging-notice{display:none!important}
+#ppsw{padding:4px!important;gap:0!important;left:12px;right:auto!important;opacity:.92}
+#ppsw .tg{background:#fee003!important;color:#00223a!important;font-size:12px!important;min-height:32px!important;padding:6px 12px!important}
+#ppsw .tg:after{content:" ▴"}#ppsw.open .tg:after{content:" ▾"}
+#ppsw .op{display:none;align-items:center;gap:2px;flex-wrap:wrap}#ppsw.open .op{display:flex}
+#ppsw .op span{display:inline!important;font-size:12px}
+@media(max-width:768px){#ppsw.open{right:8px!important;border-radius:18px}#ppsw.open .op span{display:block!important;width:100%;padding:6px 10px}#ppsw .op a{display:inline-block!important;padding:6px 10px}}

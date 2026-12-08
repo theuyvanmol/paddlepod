@@ -7,6 +7,15 @@ const open=o=>{if(window.PPBook&&localStorage.getItem('pp.mode')!=='orig')PPBook
 function ready(f){document.readyState!=='loading'?f():document.addEventListener('DOMContentLoaded',f)}
 ready(()=>{
  const link=document.createElement('link');link.rel='stylesheet';link.href='/extras.css';document.head.appendChild(link);
+ /* mobile menu: one visible toggle, opens a panel built from the site menu */
+ const tgs=[...document.querySelectorAll('.uicore-toggle.uicore-ham')];tgs.slice(1).forEach(t=>t.style.setProperty('display','none','important'));
+ const ul=document.querySelector('ul.uicore-menu');
+ if(tgs[0]&&ul){const items=[...ul.children].map(li=>{const a=li.querySelector(':scope>a');const subs=[...li.querySelectorAll(':scope>.sub-menu>li>a')];return a?`<li><a href="${a.getAttribute('href')}">${a.textContent.trim()}</a>${subs.length?`<ul>${subs.map(x=>`<li><a href="${x.getAttribute('href')}">${x.textContent.trim()}</a></li>`).join('')}</ul>`:''}</li>`:''}).join('');
+  const pn=el(`<div class="fx-mnav" id="fx-mnav" hidden><nav aria-label="Main menu"><ul>${items}</ul><a class="fx-mbook" href="/book/">Book now</a><p><a href="tel:01912817678">0191 281 7678</a> · <a href="mailto:hello@paddlepod.co.uk">hello@paddlepod.co.uk</a></p></nav></div>`);document.body.appendChild(pn);
+  const t=tgs[0];t.setAttribute('aria-controls','fx-mnav');t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','Open menu');
+  const set=o=>{pn.hidden=!o;t.classList.toggle('fx-on',o);t.setAttribute('aria-expanded',o);t.setAttribute('aria-label',o?'Close menu':'Open menu');document.documentElement.style.overflow=o?'hidden':''};
+  t.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();set(pn.hidden)},true);
+  pn.addEventListener('click',e=>{if(e.target===pn||e.target.closest('a'))set(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pn.hidden)set(false)})}
  const foot=document.getElementById('uicore-tb-footer')||document.querySelector('footer');
  const heroes=[...document.querySelectorAll('.pp-hero')];
  /* hero: a calm "Watch the video" button instead of autoplay */
@@ -19,6 +28,8 @@ ready(()=>{
   const strip=el(`<section class="fx-trust"><ul><li><b data-n="2">0</b><span>venues, Killingworth and Shiremoor</span></li><li><b data-n="7">0</b><span>days a week of classes</span></li><li><b data-n="10">0</b><span>swim stages after Nemo</span></li><li><b data-n="0" data-p="£">£0</b><span>booking fee, ever</span></li></ul></section>`);
   top.parentNode.insertBefore(strip,top.nextSibling);
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.disconnect();strip.querySelectorAll('b').forEach(b=>{const n=+b.dataset.n,p=b.dataset.p||'';if(!n){b.textContent=p+'0';return}let i=0;const t=setInterval(()=>{i++;b.textContent=p+Math.round(n*i/24);if(i>=24)clearInterval(t)},40)})}),{threshold:.4});io.observe(strip);
+  /* the Help me choose quiz replaces the long enquiry form on the home page (Contact keeps it) */
+  [...document.querySelectorAll('h2,h3')].filter(h=>/Let us find your perfect class/i.test(h.textContent)).forEach(h=>{const c=h.closest('.e-parent');if(c)c.style.display='none'});
   /* move the live places widget up under the strip */
   let tries=0;const mv=setInterval(()=>{const w=document.querySelector('.ppw');if(w||++tries>30){clearInterval(mv);if(w)strip.parentNode.insertBefore(w,strip.nextSibling)}},200);
  }
@@ -38,7 +49,7 @@ ready(()=>{
   draw();foot.parentNode.insertBefore(sec,foot);
  }
  /* testimonials (placeholders until real quotes are supplied) */
- if(foot&&path==='/'){
+ if(foot&&path==='/'&&(window.PP_TESTIMONIALS||/[?&]testimonials=1/.test(location.search))){
   const T=window.PP_TESTIMONIALS||[['Replace with a real parent quote about the first lesson.','Parent name','Nemo Babies','#fee003'],['Replace with a real parent quote about confidence in the water.','Parent name','Nemo Pre-school','#309985'],['Replace with a real parent quote about the team or the cafe.','Parent name','Nemo Juniors','#f0701e']];
   const ph=!window.PP_TESTIMONIALS;
   foot.parentNode.insertBefore(el(`<section class="fx-testi"><h2>What families say</h2><p class="s">${ph?'Placeholder layout. Add real parent quotes in a PP_TESTIMONIALS list.':'Real words from PaddlePod families.'}</p><div class="g">${T.map(t=>`<figure style="--c:${t[3]}">${ph?'<span class="ph">PLACEHOLDER</span>':''}<blockquote>“${t[0]}”</blockquote><figcaption>${t[1]}<span>${t[2]}</span></figcaption></figure>`).join('')}</div></section>`),foot);
