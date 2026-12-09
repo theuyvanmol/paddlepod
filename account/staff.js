@@ -211,6 +211,13 @@ function openSheet(){modal('Filters',filterFields(),`<button class="btn navy" da
 const refresh=(full)=>{if(full){render();if(TT.sheet&&(document.querySelector('#modal .modal')||{getAttribute(){}}).getAttribute('aria-label')==='Filters')openSheet()}else{paint()}const d=document.getElementById('ttDrawer');if(d)d.innerHTML=drawer()};
 const cur=()=>findC(TT.sel);
 const logA=(t,w)=>{try{logIt(ME(),'Classes',w)}catch(e){}};
+/* office moves get the same checks as website bookings: the Baby & Toddler 6-month age gap and the stage age range */
+const LEAVE_WHY=['Moved up a stage','Needed a different day or time','Moved away','Cost','Lost interest','Changed activity','Other'];
+function moveWarn(from,s,to){try{const C=window.PPCLS,me=(C.classAges(from).find(a=>a.n===s.n)||{}).m,r=C.RNG[to.st];if(me==null||!r)return '';
+  if(me<r[0]-1)return s.n+' is '+me+' months, younger than this class usually takes.';
+  if(me>r[1]+1)return s.n+' is '+me+' months, older than this class usually takes.';
+  if(C.KEYS[to.st]==='B&T - 18-30'){const ages=C.classAges(to).map(a=>a.m).concat(me),gap=Math.max(...ages)-Math.min(...ages);if(gap>6)return 'Age gap in this class would be '+gap+' months (rule is 6).'}
+  return ''}catch(e){return ''}}
 Object.assign(ACT,{
   ttMv(d){TT.mv=d.v;refresh(1)},
   ttMode(d){if(d.m==='draft'){TT.draft=true;refresh(1);return}
@@ -251,14 +258,19 @@ Object.assign(ACT,{
   ttClose(){TT.sel=null;refresh(1)},
   ttSheetDone(){TT.sheet=false;close();refresh(1)},
   ttAtt(d){const c=cur(),s=c.sw[+d.i];s.att=s.att===d.s?null:d.s;logA('',`${s.n} marked ${s.att||'not recorded'} in ${ST[c.st].name}`);refresh(1)},
-  ttRemove(d){const c=cur(),s=c.sw.splice(+d.i,1)[0];logA('',`Removed ${s.n} from ${ST[c.st].name}, ${DAYS[c.d]} ${hm(c.t)}`);toast(`${s.n} removed. ${c.wl.length?'The next swimmer on the waiting list can be offered the space.':'The space is open to book.'}`);refresh(1)},
+  ttRemove(d){const c=cur(),s=c.sw[+d.i];
+    modal(`Remove ${esc2(s.n)}`,`<p class="sub" style="margin:0">Why is ${esc2(s.n)} leaving ${ST[c.st].name}, ${DAYS[c.d]} ${hm(c.t)}? This feeds the Retention report.</p><div class="form">${LEAVE_WHY.map((r,i)=>`<label class="opt"><input type="radio" name="lvR" value="${r}" ${i?'':'checked'}><span class="grow">${r}</span></label>`).join('')}</div>`,
+    `<button class="btn navy" data-a="ttRemoveGo" data-i="${d.i}">Remove</button><button class="btn ghost" data-a="close">Cancel</button>`)},
+  ttRemoveGo(d){const c=cur(),r=document.querySelector('input[name=lvR]:checked'),why=r?r.value:'Other',s=c.sw.splice(+d.i,1)[0];close();
+    try{const F=window.F3,G=F.G();(G.leavers=G.leavers||[]).unshift({n:s.n,teacher:c.teacher,st:window.PPCLS.KEYS[c.st]||c.st,cls:ST[c.st].name+', '+DAYS[c.d]+' '+hm(c.t),v:c.v,reason:why,move:why==='Moved up a stage'||why==='Needed a different day or time',date:new Date().toISOString().slice(0,10)});F.save()}catch(e){}
+    logA('',`Removed ${s.n} from ${ST[c.st].name}, ${DAYS[c.d]} ${hm(c.t)} (${why})`);toast(`${s.n} removed. ${c.wl.length?'The next swimmer on the waiting list can be offered the space.':'The space is open to book.'}`);refresh(1)},
   ttOffer(){const c=cur(),n=c.wl.shift();c.sw.push({n,age:'',tag:'New',att:null});toast(`Space offered to ${n}. They are now booked in.`);refresh(1)},
   ttAdd(){const c=cur(),el=document.getElementById('ttAddN'),n=(el.value||'').trim();if(!n){toast('Type a swimmer name first.');return}
     if(space(c)>0){c.sw.push({n,age:'',tag:'New',att:null});toast(`${n} booked into ${ST[c.st].name}.`)}else{c.wl.push(n);toast(`${n} added to the waiting list.`)}logA('',`Booked ${n} into ${ST[c.st].name}, ${DAYS[c.d]} ${hm(c.t)}`);refresh(1)},
   ttMove(d){const c=cur(),s=c.sw[+d.i],opts=classesFor(c.w).filter(x=>x.id!==c.id&&x.st===c.st&&space(x)>0&&!x.cancelled);
-    modal(`Move ${esc2(s.n)}`,`<p class="sub" style="margin:0">Other ${ST[c.st].name} classes this week with a space.</p><div class="form">${opts.map((x,i)=>`<label class="opt"><input type="radio" name="mvC" value="${x.id}" ${i?'':'checked'}><span class="grow"><b style="color:var(--navy);font-family:var(--display)">${DAYF[x.d]} ${hm(x.t)}</b><span class="sub" style="display:block">${x.v}, ${x.pn} · ${space(x)} space${space(x)>1?'s':''}</span></span></label>`).join('')||'<div class="empty">No other class with a space this week.</div>'}</div>`,
+    modal(`Move ${esc2(s.n)}`,`<p class="sub" style="margin:0">Other ${ST[c.st].name} classes this week with a space.</p><div class="form">${opts.map((x,i)=>{const w=moveWarn(c,s,x);return `<label class="opt"><input type="radio" name="mvC" value="${x.id}" ${i?'':'checked'}><span class="grow"><b style="color:var(--navy);font-family:var(--display)">${DAYF[x.d]} ${hm(x.t)}</b><span class="sub" style="display:block">${x.v}, ${x.pn} · ${space(x)} space${space(x)>1?'s':''}</span>${w?`<span class="pill amber" style="display:inline-block;margin-top:4px;white-space:normal">${esc2(w)}</span>`:''}</span></label>`}).join('')||'<div class="empty">No other class with a space this week.</div>'}</div>`,
     opts.length?`<button class="btn navy" data-a="ttMoveGo" data-i="${d.i}">Move and tell parent</button><button class="btn ghost" data-a="close">Cancel</button>`:`<button class="btn ghost" data-a="close">Close</button>`)},
-  ttMoveGo(d){const c=cur(),r=document.querySelector('input[name=mvC]:checked');if(!r)return;const to=findC(r.value),s=c.sw.splice(+d.i,1)[0];to.sw.push(s);close();logA('',`Moved ${s.n} to ${DAYS[to.d]} ${hm(to.t)}`);toast(`${s.n} moved to ${DAYF[to.d]} ${hm(to.t)}. Parent emailed.`);refresh(1)},
+  ttMoveGo(d,el){const c=cur(),r=document.querySelector('input[name=mvC]:checked');if(!r)return;const to=findC(r.value),w=moveWarn(c,c.sw[+d.i],to);if(w&&d.ok!==r.value){el.dataset.ok=r.value;el.textContent='Move anyway';toast('Check first: '+w);return}const s=c.sw.splice(+d.i,1)[0];to.sw.push(s);close();logA('',`Moved ${s.n} to ${DAYS[to.d]} ${hm(to.t)}`);toast(`${s.n} moved to ${DAYF[to.d]} ${hm(to.t)}. Parent emailed.`);refresh(1)},
   ttMsg(){const c=cur();modal('Message parents',`<div class="form"><p class="sub" style="margin:0">To ${c.sw.length} parents in ${ST[c.st].name}, ${DAYF[c.d]} ${hm(c.t)}.</p><label class="f">Message<textarea id="ttMsgT">Hi, a quick note about this week's ${ST[c.st].name} lesson.</textarea></label></div>`,`<button class="btn navy" data-a="ttMsgGo">Send</button><button class="btn ghost" data-a="close">Cancel</button>`)},
   ttMsgGo(){const c=cur();close();toast(`Message sent to ${c.sw.length} parents.`)},
   ttReg(){const c=cur();c.done=!c.done;logA('',`Register ${c.done?'completed':'reopened'} for ${ST[c.st].name}`);toast(c.done?'Register marked complete.':'Register reopened.');refresh(1)},
