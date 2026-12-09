@@ -28,6 +28,15 @@ Website bookings, waiting lists, move requests and enquiries are saved in localS
 - Observation form matches PaddlePod_Observation_Form.xlsx (lesson time, status Planned/Completed/Follow Up Needed/Rescheduled/Cancelled, rating labels). New teacher type uses the 9 areas and labels from new_teacher_matrix.xlsx plus the pathway (Continue supported, Developing independence, Ready for standard observation).
 - The stage-by-stage Teacher matrix (shadowed, supported, signed off) stays on each profile; the new-teacher matrix file is a rating guide, used by the New teacher observation type.
 
+
+## Staff portal simplification (9 Dec 2026)
+- `account/simple.js` (loaded last) groups the staff menu into five areas: Today (Home, Tasks and notes, Cover), Classes and bookings (Timetable, Bookings, Progress), Customers (Customers, Messages), Team, Business (Money and reports, Settings). Related pages are tabs inside each area; no page was removed.
+- Home leads with a "To do today" list built from live counts; the duplicate next-classes card, attention tiles and AI brief list are gone, the announcement form is folded away.
+- New Coordinator role (top bar): Home, Tasks, Cover, Timetable (with lesson plans), Team. Its Home shows follow-ups, observations due and cover.
+- "Log feedback" on Home saves straight to the teacher's coordinator log.
+- The how-it-works guide shows once per browser (localStorage), not every visit.
+- `tests/portal.py` runs the five real jobs (book a swimmer, offer a waiting-list space, log feedback, find cover, see who is due an observation) plus menu, coordinator and phone checks.
+
 ## Go-live checklist (blockers first)
 1. Shared database + staff logins (bookings only live in one browser today; /account/ is open to anyone with the link).
 2. Payments (Stripe), confirmation emails and texts.

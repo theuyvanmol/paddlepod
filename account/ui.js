@@ -30,8 +30,8 @@ const TOUR={
  admin:[['Start at Home','Home shows what needs you today. Press any card to deal with it.'],['The menu is short on purpose','The everyday jobs are at the top. Everything else is under More. Press the Help button at the bottom any time.'],['Moving classes around is safe','Open Timetable, press Sandbox, then drag classes where you want them. Nothing changes until you press Publish.']],
  teacher:[['Today shows your classes','Press a class to open its register.'],['Taking the register','Press Here or Absent next to each swimmer, then Save. Each swimmer\'s stage is shown next to their name.'],['Ticking off skills','Press Skills next to a swimmer. Parents see it straight away.']],
  parent:[['Home shows what is next','Your next lessons, your swimmers\' progress and anything that needs you.'],['Cannot make a lesson?','Press Report an absence. Baby, toddler and pre-school swimmers can book a catch-up straight away.'],['Need anything else?','Press Messages to talk to the team. We reply within one working day.']]};
-const seen=r=>{try{return sessionStorage.getItem('pp-tour-'+r)}catch(e){return U['s'+r]}};
-const mark=r=>{try{sessionStorage.setItem('pp-tour-'+r,'1')}catch(e){}U['s'+r]=1};
+const seen=r=>{try{return localStorage.getItem('pp-tour-'+r)}catch(e){return U['s'+r]}};
+const mark=r=>{try{localStorage.setItem('pp-tour-'+r,'1')}catch(e){}U['s'+r]=1};
 function tourShow(){const t=TOUR[S.role]||TOUR.parent,i=U.tour,s=t[i];
   modal(s[0],`<div class="wz"><div class="wz-d">${t.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><p style="font-size:17px;line-height:1.55">${E(s[1])}</p></div>`,
   `${i<t.length-1?`<button class="btn navy" data-a="tourNext">Next</button>`:`<button class="btn navy" data-a="tourEnd">Got it</button>`}${i>0?`<button class="btn ghost" data-a="tourBack">Back</button>`:`<button class="btn ghost" data-a="tourEnd">Skip</button>`}`)}

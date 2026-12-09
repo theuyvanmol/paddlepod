@@ -441,7 +441,8 @@ const ins=(nv,after,item)=>{if(nv.some(n=>n[0]===item[0]))return;const i=nv.find
   ins(nv,'cust',['web','Website bookings','cal',()=>webData().bookings.filter(b=>b.status==='check').length]);ins(nv,'waitlist',['classages','Class ages','cal']);ins(nv,'movers',['retention','Retention','users']);
 });
 SHORT.obstrack='Tracker';SHORT.web='Website';SHORT.themes='Themes';SHORT.sow='Plans';SHORT.classages='Ages';SHORT.retention='Retention';
-const _r=render;render=function(sc){if(S.view==='people'&&G.form&&['admin','super'].includes(S.role)){const v=obsForm();const keep=VIEWS[S.role].people;VIEWS[S.role].people=()=>v;try{_r(sc)}finally{VIEWS[S.role].people=keep}}else _r(sc)};
+const _r=render;render=function(sc){if(S.view==='people'&&G.form&&['admin','super','coord'].includes(S.role)){const v=obsForm();const keep=VIEWS[S.role].people;VIEWS[S.role].people=()=>v;try{_r(sc)}finally{VIEWS[S.role].people=keep}}else _r(sc)};
+window.F3={G:()=>G,save,openActs,trow,AREAS,OBSERVERS,VEN,TODAY:()=>TODAY,uid,people:()=>F.ppl,fd,overall};
 const h=window.__h0||'';if(h){const p=h.slice(1).split('-');if(VIEWS[p[0]]&&VIEWS[p[0]][p[1]]){S.role=p[0];S.view=p[1]}}
 render();
 })();

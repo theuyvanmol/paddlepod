@@ -13,3 +13,22 @@
 .otk{font-size:13px;white-space:nowrap}.otk th{font-size:12px;text-align:left;color:var(--muted,#5b7383);padding:8px 10px;border-bottom:1px solid var(--line,#e3ecf0);position:sticky;top:0;background:#fff}
 .otk td{padding:9px 10px;border-bottom:1px solid var(--line,#eef3f5)}.otk tr:hover td{background:#f7fbfc}
 .lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--navy,#00223a);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+/* simplification pass: grouped menu, area tabs, to-do home */
+#side .sb-sec{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7f9bb0;padding:16px 14px 6px}
+#side .sb-sec:first-child{padding-top:4px}
+.hubtabs{display:flex;gap:4px;flex-wrap:wrap;margin:-4px 0 18px;border-bottom:2px solid #e3ecf0}
+.hubtabs button{border:0;background:transparent;border-radius:0;padding:10px 14px 12px;margin-bottom:-2px;border-bottom:3px solid transparent;font:700 15px inherit;font-family:inherit;color:#5b7383;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.hubtabs button:hover{color:#00223a}
+.hubtabs button.on{color:#00223a;border-bottom-color:#fee003}
+.hubtabs .cnt{background:#fee003;color:#00223a;border-radius:99px;font-size:11px;padding:1px 7px}
+@media(max-width:860px){.hubtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.hubtabs button{flex-shrink:0}}
+.todo .ch{align-items:flex-start;gap:12px;flex-wrap:wrap}
+.todo-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin-top:6px}
+.todo-i{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;text-align:left;border:0;border-radius:14px;padding:12px 14px;background:#f6f9fb;cursor:pointer;font:inherit;color:inherit;box-shadow:inset 4px 0 0 #8aa0ad}
+.todo-i:hover{background:#eef6f9}
+.todo-i b{font-size:24px;line-height:1}.todo-i span{font-weight:600}.todo-i em{font-style:normal;font-weight:700;font-size:13px;color:#00223a;white-space:nowrap}
+.todo-i.t-red{box-shadow:inset 4px 0 0 #d92d20}.todo-i.t-red b{color:#d92d20}
+.todo-i.t-amber{box-shadow:inset 4px 0 0 #e8a300}.todo-i.t-amber b{color:#b27800}
+.todo-i.t-blue{box-shadow:inset 4px 0 0 #03bedb}
+.todo-sum{display:flex;gap:8px;align-items:flex-start;color:#3d5a6c;margin:-4px 4px 16px;font-size:14px}
+details.fold{padding:16px 20px}details.fold summary{cursor:pointer;list-style:none}details.fold summary::-webkit-details-marker{display:none}details.fold summary b:before{content:"+ ";color:#309985}details.fold[open] summary b:before{content:"− "}
