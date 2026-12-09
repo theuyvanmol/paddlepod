@@ -33,13 +33,53 @@ ready(()=>{
  if(heroes[0]&&path==='/'){const bt=heroes[0].querySelector('.pp-btns,.elementor-widget-button')||heroes[0];const wb=el('<button type="button" class="fx-watch" aria-label="Watch the PaddlePod video"><span>&#9654;</span> Watch the video</button>');
   const row=heroes[0].querySelector('.pp-btns');(row||bt).appendChild(wb);
   wb.onclick=()=>{const m=el('<div class="fx-modal" role="dialog" aria-modal="true"><div class="fx-modal-in"><button class="fx-x" aria-label="Close">&times;</button><iframe allow="autoplay; encrypted-media; fullscreen" allowfullscreen src="https://www.youtube-nocookie.com/embed/etRPnb6dcGg?autoplay=1&rel=0&modestbranding=1" title="PaddlePod video"></iframe></div></div>');document.body.appendChild(m);const x=()=>m.remove();m.onclick=e=>{if(e.target===m||e.target.classList.contains('fx-x'))x()};document.addEventListener('keydown',function k(e){if(e.key==='Escape'){x();document.removeEventListener('keydown',k)}})}}
- /* home page: where parents log in */
- if(path==='/'){const sec=el(`<section class="fx-acct" aria-labelledby="fx-acct-h"><div class="fx-acct-in">
-   <div class="fx-acct-t"><span class="fx-eb">Already swimming with us?</span><h2 id="fx-acct-h">Your PaddlePod account</h2>
-   <p>Log in to manage everything for your family in one place.</p>
-   <ul><li>See and change your bookings</li><li>Read progress reports and download certificates</li><li>Join waiting lists and request a class move</li><li>Update medical details, contacts and payments</li></ul></div>
-   <div class="fx-acct-b"><a class="fx-acct-in1" href="${PL}">${ICO} Parent login</a><a class="fx-acct-in2" href="${PU}">New to PaddlePod? Create an account</a><small>Booked without an account? Create one with the same email and your bookings will be easy to find.</small></div></div></section>`);
-  let tries=0;const place=()=>{const w=document.querySelector('.ppw');if(w&&w.parentNode){w.parentNode.insertBefore(sec,w.nextSibling)}else if(++tries<15){return setTimeout(place,200)}else if(foot){foot.parentNode.insertBefore(sec,foot)}};place()}
+ /* home page: where parents log in (animated, immersive; calm for reduced motion) */
+ if(path==='/'){
+  const wave=c=>`<svg viewBox="0 0 1440 110" preserveAspectRatio="none"><path fill="${c}" d="M0,64 C180,110 360,20 540,48 C720,76 900,110 1080,72 C1260,34 1350,40 1440,64 L1440,110 L0,110 Z"/></svg>`;
+  const W=(pos,l,c)=>`<div class="fx-wv ${pos} ${l}" aria-hidden="true">${wave(c)}${wave(c)}</div>`;
+  const I={cal:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',star:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',swap:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',shield:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'};
+  const sec=el(`<section class="fx-acct" id="parent-account" aria-labelledby="fx-acct-h">
+   ${W('t','l1','#ffffff')}${W('t','l2','rgba(255,255,255,.6)')}${W('b','l2','rgba(255,255,255,.6)')}${W('b','l1','#ffffff')}
+   <div class="fx-acct-in">
+    <div class="fx-acct-t">
+     <span class="fx-eb fx-rv"><i></i>Already swimming with us?</span>
+     <h2 id="fx-acct-h" class="fx-rv d1">Your swim journey, <em>all in one place<svg viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2,9 C40,2 80,13 120,7 C160,1 200,12 238,5"/></svg></em></h2>
+     <p class="fx-lead fx-rv d2">Log in to your PaddlePod account to manage lessons, follow progress and keep your family's details up to date, from your phone or computer.</p>
+     <ul class="fx-feat">
+      <li class="fx-rv d2"><span class="ic">${I.cal}</span><div><b>Your bookings</b><span>See what's next, book more or cancel</span></div></li>
+      <li class="fx-rv d3"><span class="ic">${I.star}</span><div><b>Progress and certificates</b><span>Reports after lessons, badges to download</span></div></li>
+      <li class="fx-rv d3"><span class="ic">${I.swap}</span><div><b>Waiting lists and moves</b><span>Ask for a new day or time in a tap</span></div></li>
+      <li class="fx-rv d4"><span class="ic">${I.shield}</span><div><b>Details and payments</b><span>Medical info, contacts and cards</span></div></li>
+     </ul>
+     <div class="fx-cta fx-rv d5"><a class="go" href="${PL}">${ICO} Parent login</a><a class="nw" href="${PU}">Create an account</a></div>
+     <small class="fx-note fx-rv d5">Booked without an account? Create one with the same email address and your bookings will be waiting for you.</small>
+    </div>
+    <div class="fx-ph-wrap fx-rv d2" aria-hidden="true">
+     <div class="fx-ph-glow"></div>
+     <div class="fx-float f1"><span class="dot">${I.star}</span><div>Stage 3 passed<small>Certificate ready</small></div></div>
+     <div class="fx-float f2"><span class="dot">${I.cal}</span><div>Saturday 9:30<small>Place confirmed</small></div></div>
+     <div class="fx-ph"><div class="fx-scr">
+      <div class="top"><small>My PaddlePod</small><b>Hi Sarah</b></div>
+      <div class="card c1"><div class="lbl">Next lesson</div><div class="row"><div class="day">SAT<b>14</b></div><div><div class="nm">Mia · Toddlers</div><div class="sb">9:30 · Killingworth</div></div></div></div>
+      <div class="card c2"><div class="lbl">Progress</div><div class="row"><svg class="fx-ring" viewBox="0 0 54 54"><circle class="bg" cx="27" cy="27" r="22"/><circle class="fg" cx="27" cy="27" r="22"/><text x="27" y="31" text-anchor="middle">70%</text></svg><div><div class="nm">Junior Stage 3</div><div class="sb">Front crawl 10m ✓</div><div class="fx-bar"><i></i></div></div></div></div>
+      <div class="card c3"><div class="row" style="margin:0"><span class="fx-medal">${I.star}</span><div><div class="nm">New certificate</div><div class="sb">Leo · Water confidence</div></div></div></div>
+      <div class="fx-toast"><i>✓</i><div><b>Booking confirmed</b><br>Open swim · Sun 10:00</div></div>
+     </div></div>
+    </div>
+   </div></section>`);
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!calm){const n=innerWidth<600?7:14;for(let i=0;i<n;i++){const b=document.createElement('span');b.className='fx-bub';const z=6+Math.random()*22;b.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${9+Math.random()*10}s;animation-delay:${-Math.random()*15}s`;sec.appendChild(b)}}
+  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sec.classList.add('in');io.disconnect()}}),{threshold:.2}):null;
+  /* gentle 3D tilt of the phone with the mouse (desktop only) */
+  if(!calm&&matchMedia('(hover:hover) and (pointer:fine)').matches){const ph=sec.querySelector('.fx-ph'),wr=sec.querySelector('.fx-ph-wrap');
+   wr.addEventListener('pointermove',e=>{const r=wr.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;ph.style.transform=`rotateY(${x*16}deg) rotateX(${-y*12}deg)`});
+   wr.addEventListener('pointerleave',()=>{ph.style.transform=''})}
+  let tries=0;const place=()=>{const w=document.querySelector('.ppw');if(w&&w.parentNode){w.parentNode.insertBefore(sec,w.nextSibling)}else if(++tries<15){return setTimeout(place,200)}else if(foot){foot.parentNode.insertBefore(sec,foot)}
+   /* waves take the colour of the sections above and below, so the join is seamless */
+   const bg=e=>{while(e&&e!==document.documentElement){const c=getComputedStyle(e).backgroundColor;if(c&&c!=='transparent'&&!/rgba\(0, 0, 0, 0\)/.test(c))return c;e=e.parentElement}return '#ffffff'};
+   const up=bg(sec.previousElementSibling||sec.parentNode),dn=bg(sec.nextElementSibling||sec.parentNode);
+   sec.querySelectorAll('.fx-wv.t path').forEach(x=>x.setAttribute('fill',up));sec.querySelectorAll('.fx-wv.b path').forEach(x=>x.setAttribute('fill',dn));
+   if(io)io.observe(sec);else sec.classList.add('in')};place()}
  /* trust strip + live places + help me choose + testimonials on the home page */
  if(path==='/'&&heroes[0]){
   const top=heroes[0].closest('.e-parent')||heroes[0];

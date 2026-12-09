@@ -153,3 +153,11 @@
  .ppk-f{flex-direction:column;align-items:stretch;gap:6px}.ppk-f .ppw-all{width:100%;margin:6px 0 0}
 }
 .ppk-c b{min-width:46px}
+/* mobile tap targets (audit 9 Dec): arrows and day buttons big enough for thumbs, readable day labels */
+@media(max-width:600px){
+ .ppk .ppk-strip{padding:8px 4px;gap:2px}
+ .ppk .ppk-ar{width:36px;height:44px;font-size:22px;border-radius:12px}
+ .ppk .ppk-d{min-height:52px;justify-content:center}
+ .ppk .ppk-d span{font-size:11.5px;letter-spacing:.02em}
+ .ppk .ppk-lk{min-height:44px;padding:10px 12px}
+}

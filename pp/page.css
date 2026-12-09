@@ -144,3 +144,9 @@ html,body{overflow-x:clip}.ribbon{margin:-26px 0}
 @media(min-width:1041px){.h nav .plog{display:none}}
 @media(max-width:1040px){.h .pill.ghostw{margin-left:auto}.h .pill.ghostw+.pill{margin-left:0}}
 @media(max-width:520px){.h .pill.ghostw{display:none}.h .pill.ghostw+.pill{margin-left:auto}}
+/* mobile audit (9 Dec): readable labels, comfortable tap targets */
+.eye{font-size:12px!important}
+.h>a:first-child{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:860px){a.lk{min-height:44px;display:flex;align-items:center}}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:#00223a}
+@media(max-width:380px){.h{gap:6px;padding:10px}.h>a:first-child{min-width:0;flex:1 1 auto}.h img{height:22px;max-width:100%;width:auto;object-fit:contain}.h .pill{padding:9px 14px;font-size:13.5px;min-height:40px}.hamb{width:40px;height:40px}}

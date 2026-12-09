@@ -69,6 +69,11 @@ Setup steps for the owner are in `SETUP.md` (phone-friendly). Stack: Supabase (P
 - Not yet: live multi-person drawing at the same time (needs the database's realtime channel), image upload onto boards.
 - `tests/board.py` covers every tool, pages, export, save and reopen, tablet and phone.
 
+## Parent login and mobile pass (9 Dec 2026)
+- Header: Parent login next to Book now on every page, identical size (46px pill; icon-only below 1180px; 40px icon on phones 370px+; first item in the phone menu). Booking page header has it too.
+- Home: immersive "Your swim journey, all in one place" section (`.fx-acct` in extras.js/css): moving waves coloured to match neighbouring sections, rising bubbles, animated phone showing a parent account, reveal on scroll, 3D tilt on desktop; all motion off for reduced-motion users. Links: `/account/#parent-login` and `/account/?signup=1#parent-login` (opens Create an account).
+- Mobile fixes: the theme's hidden drawer logo was floating over pages on phones (hidden); phone header logo now shrinks so Book now and the menu button fit down to 320px (menu button was off-screen at 360px and below); bigger tap targets on the calendar, checkboxes, link-buttons in the portal; small labels raised to 12px. `tests/mobile.py` checks 10 pages at 320/360/390/820/1440 (17 checks). Every portal view checked at 390px with no sideways scrolling.
+
 ## Go-live checklist (blockers first)
 1. Do SETUP.md (Supabase + Resend, about 30 minutes), then fill `pp/config.js`. Move to Supabase Pro before real families' data goes in (backups, no pausing).
 2. Payments (Stripe), confirmation emails and texts.
