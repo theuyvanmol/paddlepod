@@ -100,8 +100,11 @@ function bind(e){
    st.step+=dir;return draw()}
   if(D.confirm){const s=sess(),c=chosen();
    if(s.left<1){const w=P.addWait({kind:s.kind,stage:s.stage||'',sessionId:s.id,title:s.title,venue:$('#w-v')?$('#w-v').value:'Any',day:$('#w-d')?$('#w-d').value:'any',parent:st.parent,swimmers:c.map(k=>({name:k.name,dob:k.dob,age:k.age})),adults:st.adults,type:'full'});st.done={wait:true,title:s.title,venue:s.venue};st.step=3;return draw()}
+   if(st.busy)return;
+   const fin=r=>{st.busy=false;if(r.error){st.err=r.error;st.step=0;return draw()}st.done=r.booking;st.step=3;return draw()};
    const r=P.create({sessionId:s.id,swimmers:c.map(k=>({name:k.name,dob:k.dob,age:k.age})),adults:s.kind==='lesson'?0:st.adults,parent:st.parent});
-   if(r.error){st.err=r.error;st.step=0;return draw()}st.done=r.booking;st.step=3;return draw()}
+   if(r&&r.then){st.busy=true;const btn=ev.target.closest('[data-confirm]');if(btn){btn.disabled=true;btn.textContent='Booking…'}return r.then(fin,x=>fin({error:x.message||'Something went wrong. Please try again.'}))}
+   return fin(r)}
   if(D.ics)return ics(st.done);
   if(D.new){const k=st.kind;st=fresh({kind:k,land:false,parent:st.parent});return draw()}
   if(D.domove){P.addWait({type:'move',bookingId:st.bookingId,kind:'lesson',stage:P.data().bookings.find(x=>x.id===st.bookingId).stage,venue:$('#m-v').value,day:$('#m-d').value,title:'Move request'});close();return alert('Done. You are on the move list. The office will contact you when a suitable place opens.')}

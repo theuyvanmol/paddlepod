@@ -14,7 +14,7 @@ function ctx(a){const t=(a.textContent||'').toLowerCase().trim();const o={};
 /* load the booking engine */
 const load=(src,type)=>new Promise(r=>{let e;if(type==='css'){e=document.createElement('link');e.rel='stylesheet';e.href=src}else{e=document.createElement('script');e.src=src}e.onload=e.onerror=r;document.head.appendChild(e)});
 load('/pp/book.css','css');
-load('/account/classes.js').then(()=>load('/pp/store.js')).then(()=>load('/pp/book.js')).then(init);
+load('/account/classes.js').then(()=>load('/pp/config.js')).then(()=>load('/pp/db.js')).then(()=>load('/pp/store.js')).then(()=>load('/pp/sync.js')).then(()=>load('/pp/book.js')).then(init);
 function init(){
  const mode=MODE();
  /* links */

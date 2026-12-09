@@ -326,6 +326,8 @@ create function public.teaches_swimmer(sw uuid) returns boolean language sql sta
 $$ select exists (select 1 from class_enrolments e join classes c on c.id = e.class_id
                   where e.swimmer_id = sw and e.status = 'active' and c.teacher_id = public.my_staff_id()) $$;
 
+alter table public.waitlist alter column family_id set default public.my_family_id();
+
 -- every new sign-up gets a parent profile and a family; staff roles are given by an admin
 create function public.handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
 begin

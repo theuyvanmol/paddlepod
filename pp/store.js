@@ -44,6 +44,7 @@ const OTHER={open:{wk:[['11:00','Open swim','25m pool'],['13:00','Open swim','25
  sensory:{wk:[['10:30','Pool sensory','Calm and quiet'],['15:30','Pool sensory','Calm and quiet']],we:[['08:30','Pool sensory','Calm and quiet']]},
  play:{wk:[['10:00','Little explorers play','Under 5s, drop in']],we:[['09:30','Little explorers play','Under 5s, drop in']]}};
 function enrolledAges(c){ // seeded children already in class (months)
+ if(window.PPDB&&PPDB.live)return[];
  if(window.PPCLS&&c.cls){const k=PPCLS.findC(c.cls);if(k)return PPCLS.classAges(k).map(x=>x.m)}
  const st=STAGE(c.stage);if(!st)return[];const n=c.seedTaken,a=[];
  let lo=st.min,hi=st.max;
@@ -73,11 +74,15 @@ load();window.addEventListener('storage',e=>{if(e.key===KEY){load();window.dispa
 
 /* ---------- availability ---------- */
 function active(b){return b.status!=='cancelled'}
+/* live mode (pp/db.js switched on): place counts come from the database, sample enrolments are ignored */
+const LIVE=()=>!!(window.PPDB&&PPDB.live);let TAKEN={};
+function setTaken(m){TAKEN=Object.assign({},TAKEN,m);window.dispatchEvent(new CustomEvent('pp-store'))}
 function sessions(kind,venue,date){
  return build(date,venue).filter(s=>!kind||s.kind===kind).map(s=>{
   const bs=S.bookings.filter(b=>active(b)&&b.sessionId===s.id);
   const used=bs.reduce((n,b)=>n+(s.kind==='family'?1:b.swimmers.length+(b.adults||0)),0);
-  if(s.kind==='lesson')s.taken=s.seedTaken+bs.reduce((n,b)=>n+b.swimmers.length,0);else s.taken=s.seedTaken+used;
+  if(LIVE()){s.seedTaken=0;s.taken=TAKEN[s.id]||0}
+  else if(s.kind==='lesson')s.taken=s.seedTaken+bs.reduce((n,b)=>n+b.swimmers.length,0);else s.taken=s.seedTaken+used;
   s.left=Math.max(0,s.cap-s.taken);return s})}
 function findSession(id){if(/^w-?\d+-\d-/.test(id)&&window.PPCLS){const c=PPCLS.findC(id)||PPCLS.classesFor(+id.slice(1).split('-')[0]).find(x=>x.id===id);if(!c)return null;const d=PPCLS.iso(PPCLS.dateOf(c.w,c.d));return sessions('lesson',c.v,d).find(s=>s.id===id)}const p=id.split('|');return sessions(p[0],p[1],p[2]).find(s=>s.id===id)}
 function stageOk(s,f){if(!s.stage)return false;return f.split(',').some(x=>x.startsWith('grp:')?STAGE(s.stage).g===x.slice(4):x===s.stage)}
@@ -137,7 +142,7 @@ function loadExamples(){if(S.examples)return;S.examples=true;const t=(n,x)=>Obje
 function clearExamples(){S.log=S.log.filter(x=>!x.example);S.obs=S.obs.filter(x=>!x.example);S.examples=false;S.matrix={};save()}
 function reset(){S=blank();save()}
 
-window.PP={VENUES,ADDR,KINDS,STAGES,STAGE,GROUPS,TEACHERS,OBSERVERS,FOCUS,PRICES,TERM_START,iso,addDays,ageMonths,ageText,sessions,findSession,nextSessions,ageGap,nextTermAges,enrolledAges,create,cancel,addWait,addEnquiry,waitMatches,
+window.PP={setTaken,live:LIVE,VENUES,ADDR,KINDS,STAGES,STAGE,GROUPS,TEACHERS,OBSERVERS,FOCUS,PRICES,TERM_START,iso,addDays,ageMonths,ageText,sessions,findSession,nextSessions,ageGap,nextTermAges,enrolledAges,create,cancel,addWait,addEnquiry,waitMatches,
  data:()=>S,save,reset,loadExamples,clearExamples,teacherObs,teacherAvg,overall,avg,openLogCount,themes,IMG,
  /* stage suggestion from age in months */
  stagesFor(m){if(m<9)return['B&T - 0-9'];if(m<18)return['B&T - 9-18'];if(m<30)return['B&T - 18-30'];if(m<36)return['B&T - 30-36'];if(m<48)return STAGES.filter(s=>s.g==='PS').map(s=>s.k);return STAGES.filter(s=>['J'].includes(s.g)).map(s=>s.k)}};

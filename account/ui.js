@@ -37,7 +37,7 @@ function tourShow(){const t=TOUR[S.role]||TOUR.parent,i=U.tour,s=t[i];
   `${i<t.length-1?`<button class="btn navy" data-a="tourNext">Next</button>`:`<button class="btn navy" data-a="tourEnd">Got it</button>`}${i>0?`<button class="btn ghost" data-a="tourBack">Back</button>`:`<button class="btn ghost" data-a="tourEnd">Skip</button>`}`)}
 Object.assign(ACT,{tourOpen(){U.tour=0;tourShow()},tourNext(){U.tour++;tourShow()},tourBack(){U.tour--;tourShow()},tourEnd(){U.tour=null;mark(S.role);close()}});
 let guard=0;
-function tourAuto(){if(S.view==='login'||seen(S.role)||U.tour!=null||guard)return;guard=1;setTimeout(()=>{guard=0;if(!seen(S.role)&&U.tour==null&&!document.querySelector('#modal .modal')){U.tour=0;tourShow()}},600)}
+function tourAuto(){if(S.view==='login'||seen(S.role)||U.tour!=null||guard)return;guard=1;setTimeout(()=>{guard=0;if(S.view!=='login'&&!seen(S.role)&&U.tour==null&&!document.querySelector('#modal .modal')){U.tour=0;tourShow()}},600)}
 tourAuto();
 const h=window.__h0||'';if(h){const p=h.slice(1).split('-');if(VIEWS[p[0]]&&VIEWS[p[0]][p[1]]){S.role=p[0];S.view=p[1]}}
 render();
