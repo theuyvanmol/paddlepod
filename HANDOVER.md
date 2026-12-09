@@ -46,6 +46,16 @@ Website bookings, waiting lists, move requests and enquiries are saved in localS
 - Saved in this browser (`pp.class.v1`) until the database. File uploads need storage; for now work and materials take links.
 - `tests/classroom.py` covers the manager and teacher journeys.
 
+
+## Whiteboards (9 Dec 2026)
+- `account/board.js`: full-screen interactive whiteboard opened from Classroom > a space > Whiteboards (and from classwork that has a board attached).
+- Tools: select/move (marquee, duplicate, bring to front, delete), hand/pan, pen, highlighter, eraser, text, sticky notes (5 colours, double-tap to edit), line (solid or dashed), arrow, box, circle, swim stamps (swimmer, teacher, float, noodle, ring, cone, numbered swimmers 1 to 6).
+- Backgrounds: blank, grid, 25m pool (6 lanes), 15m teaching pool (steps, shallow/deeper end), lesson plan (warm up, main skill, contrast, game, cool down), weekly planner (both venues).
+- Pages, undo/redo (Ctrl+Z / Ctrl+Y), zoom (buttons, pinch, Ctrl+scroll), pan (two fingers, hand tool, space+drag), full screen, download page as PNG. Touch, pen and mouse via pointer events.
+- Saved with the Classroom data in this browser (thumbnails included). Three sample boards: Stage 3 lane drill, Nemo Toddlers session plan, Safety week stations.
+- Not yet: live multi-person drawing at the same time (needs the database's realtime channel), image upload onto boards.
+- `tests/board.py` covers every tool, pages, export, save and reopen, tablet and phone.
+
 ## Go-live checklist (blockers first)
 1. Shared database + staff logins (bookings only live in one browser today; /account/ is open to anyone with the link).
 2. Payments (Stripe), confirmation emails and texts.

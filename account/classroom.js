@@ -55,8 +55,28 @@ function seed(){
  return {spaces:sp,items:it,work,posts,sel:{space:null,tab:'stream',item:null}};
 }
 function membersOf(s,T){T=T||teachers();return !s?[]:s.members==='all'?T:s.members.filter(n=>T.includes(n)||true)}
-let C;try{C=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!C||!C.spaces)C=seed();C.sel=C.sel||{};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}};save();
+let C;try{C=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!C||!C.spaces)C=seed();C.sel={};
+function sampleBoards(){const sw=(x,y,k,s)=>({t:'stamp',k,x,y,s:s||1});
+ return [
+ {id:uid(),space:'all',title:'Stage 3 front crawl: lane drill',template:'pool25',updated:'2026-11-02',pages:[{bg:'pool25',items:[
+  sw(300,46,'teacher'),sw(330,270,'n1'),sw(330,390,'n2'),sw(330,510,'n3'),sw(470,270,'swimmer'),sw(470,390,'float'),sw(470,510,'noodle',.8),
+  {t:'arrow',c:'#d92d20',w:6,x1:540,y1:270,x2:1380,y2:270},{t:'arrow',c:'#0a84ff',w:6,x1:1380,y1:390,x2:540,y2:390,dash:true},
+  {t:'note',x:1110,y:600,w:300,h:170,bg:'#fff3a3',text:'Push and glide to the flags, then 6 kicks + 1 arm. Watch for head lifting (Breathing).'},
+  {t:'text',x:100,y:842,s:26,c:'#00223a',text:'Warm up: 2 widths kick with float · Main: lane drill above · Game: sharks and minnows'}]},
+  {bg:'pool25',items:[{t:'text',x:120,y:30,s:34,c:'#00223a',text:'Contrast: back crawl, star float rest every width'},sw(400,270,'swimmer'),{t:'arrow',c:'#1f9d7a',w:6,x1:480,y1:270,x2:1300,y2:270}]}]},
+ {id:uid(),space:'bt',title:'Nemo Toddlers: session plan',template:'plan',updated:'2026-11-01',pages:[{bg:'plan',items:[
+  {t:'note',x:90,y:260,w:240,h:170,bg:'#c9f2e3',text:'Hello song in a circle. Wet faces with a watering can.'},
+  {t:'note',x:390,y:260,w:240,h:200,bg:'#cfe8ff',text:'Kicking on the back with a noodle under arms. Parent walks backwards.'},
+  {t:'note',x:690,y:260,w:240,h:170,bg:'#fff3a3',text:'Jump from the side into parent\'s arms. Count 1, 2, 3!'},
+  {t:'note',x:990,y:260,w:240,h:170,bg:'#ffd1dc',text:'Humpty Dumpty off the mat.'},
+  {t:'note',x:1290,y:260,w:240,h:170,bg:'#ffe0b8',text:'Goodbye song, ring a bell.'},
+  {t:'text',x:180,y:96,s:22,c:'#00223a',text:'Nemo Toddlers 18 to 30 months'}]}]},
+ {id:uid(),space:'all',title:'Safety week stations',template:'pool15',updated:'2026-11-03',pages:[{bg:'pool15',items:[
+  {t:'rect',c:'#d92d20',w:6,x1:220,y1:220,x2:640,y2:470},{t:'rect',c:'#1f9d7a',w:6,x1:900,y1:220,x2:1380,y2:470},{t:'rect',c:'#0a84ff',w:6,x1:560,y1:520,x2:1100,y2:720},
+  {t:'text',x:240,y:236,s:28,c:'#d92d20',text:'1. Call, reach, throw'},{t:'text',x:920,y:236,s:28,c:'#1f9d7a',text:'2. Float and shout'},{t:'text',x:580,y:536,s:28,c:'#0a84ff',text:'3. Climb out safely'},
+  sw(420,380,'ring'),sw(1140,380,'swimmer'),sw(830,650,'cone'),sw(110,560,'teacher')]}]}]}
+if(!C.boards)C.boards=sampleBoards();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(C,(k,v)=>k[0]==='_'?undefined:v))}catch(e){toast&&toast('This browser is out of space for whiteboards. Delete an old board or download pictures.')}};save();
 const space=id=>C.spaces.find(s=>s.id===id);
 const assignees=x=>x.assigned&&x.assigned!=='members'?x.assigned:membersOf(space(x.space));
 const W=(x,n)=>(C.work[x.id]||{})[n];
@@ -90,12 +110,16 @@ function stream(s){const ps=C.posts.filter(p=>p.space===s.id).sort((a,b)=>b.date
 function classwork(s){const its=C.items.filter(x=>x.space===s.id);const topics=[...new Set(its.map(x=>x.topic||'General'))];
  return `${isMgr()?`<div class="hrow" style="margin-bottom:12px"><button class="btn navy" data-a="crNew" data-t="task">${ico('plus',16)} Task</button><button class="btn ghost" data-a="crNew" data-t="quiz">Quiz</button><button class="btn ghost" data-a="crNew" data-t="material">Material</button></div>`:''}
  ${topics.map(t=>`<div class="card"><h3 class="cr-topic">${E(t)}</h3>${its.filter(x=>(x.topic||'General')===t).sort((a,b)=>(b.created||'').localeCompare(a.created||'')).map(itemRow).join('')}</div>`).join('')||'<div class="card"><div class="empty">No classwork yet.</div></div>'}`}
+function bCard(b){return `<button class="cr-bd" data-a="crBoard" data-id="${b.id}"><span class="cr-th">${b.thumb?`<img src="${b.thumb}" alt="">`:`<canvas data-thumb="${b.id}" width="320" height="180"></canvas>`}</span><b>${E(b.title)}</b><small>${b.pages.length} page${b.pages.length>1?'s':''} · updated ${fd(b.updated)}</small></button>`}
+function boards(s){const bs=(C.boards||[]).filter(b=>b.space===s.id).sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+ return `<div class="hrow" style="margin-bottom:12px"><button class="btn navy" data-a="crNewBoard">${ico('plus',16)} New whiteboard</button><span class="sub">Draw, write, add sticky notes and swim stamps, on a pool, lesson plan or blank board. Works with touch screens and pens.</span></div>
+ <div class="cr-bgrid">${bs.map(bCard).join('')||'<div class="card"><div class="empty">No whiteboards in this space yet.</div></div>'}</div>`}
 function people(s){const its=C.items.filter(x=>x.space===s.id&&x.type!=='material'),mem=membersOf(s);
  const cell=(x,n)=>{const st=stOf(x,n),w=W(x,n);return `<td><span class="cr-dot ${st}" title="${pillSt[st][0]}">${st==='done'?(w&&w.score!=null?w.score:'✓'):st==='submitted'?'•':st==='late'?'!':''}</span></td>`};
  return `<div class="card"><div class="ch"><div><h3>Progress</h3><span class="sub">✓ done · • handed in, waiting for review · ! missing. Quiz scores show in place of a tick.</span></div></div>${its.length?`<div class="tbl"><table class="rt otk"><thead><tr><th>Teacher</th>${its.map(x=>`<th title="${E(x.title)}">${E(x.title.length>22?x.title.slice(0,21)+'…':x.title)}</th>`).join('')}<th>Done</th></tr></thead><tbody>${mem.map(n=>`<tr><td><b>${E(n)}</b></td>${its.map(x=>cell(x,n)).join('')}<td>${its.filter(x=>stOf(x,n)==='done').length}/${its.length}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No tasks yet.</div>'}</div>`}
 function itemView(x){const s=space(x.space),mine=W(x,me()),st=stOf(x,me());
  const body=`<div class="card"><div class="ch"><div><span class="eb">${E(s.name)} · ${E(x.topic||'General')}</span><h3>${E(x.title)}</h3><span class="sub">${TYPE[x.type][0]}${x.type!=='material'?' · '+dueTxt(x):''}${x.cpd?' · Counts as CPD on the teacher\'s profile':''}</span></div>${isMgr()?`<button class="btn sm ghost" data-a="crDel" data-id="${x.id}">Delete</button>`:''}</div>
-  <div class="cr-body">${E(x.body||'').replace(/\n/g,'<br>')}</div>${(x.links||[]).length?`<div class="chips" style="margin-top:10px">${x.links.map(l=>`<a class="chip" href="${E(l.u)}" ${/^https?:/.test(l.u)?'target="_blank" rel="noopener"':''}>${ico('doc',14)} ${E(l.t||l.u)}</a>`).join('')}</div>`:''}</div>`;
+  <div class="cr-body">${E(x.body||'').replace(/\n/g,'<br>')}</div>${x.board&&(C.boards||[]).find(b=>b.id===x.board)?`<div class="cr-att">${bCard(C.boards.find(b=>b.id===x.board))}</div>`:''}${(x.links||[]).length?`<div class="chips" style="margin-top:10px">${x.links.map(l=>`<a class="chip" href="${E(l.u)}" ${/^https?:/.test(l.u)?'target="_blank" rel="noopener"':''}>${ico('doc',14)} ${E(l.t||l.u)}</a>`).join('')}</div>`:''}</div>`;
  if(isMgr()){if(x.type==='material')return body;const as=assignees(x);
   return body+`<div class="card"><div class="ch"><div><h3>${x.type==='quiz'?'Results':'Work handed in'}</h3><span class="sub">${as.filter(n=>stOf(x,n)==='done').length} of ${as.length} done</span></div></div>${as.slice().sort((a,b)=>['submitted','late','todo','returned','done'].indexOf(stOf(x,a))-['submitted','late','todo','returned','done'].indexOf(stOf(x,b))).map(n=>{const w=W(x,n),k=stOf(x,n);
    return `<div class="row"><div class="grow"><b>${E(n)}</b>${w&&w.text?`<div class="cr-ans">${E(w.text)}</div>`:''}${w&&w.link?`<a class="sub" href="${E(w.link)}" target="_blank" rel="noopener">${E(w.link)}</a>`:''}${w&&w.score!=null?`<div class="sub">Score ${w.score} of ${x.quiz.length}</div>`:''}${w&&w.fb?`<div class="sub"><b>Feedback:</b> ${E(w.fb)}</div>`:''}
@@ -112,8 +136,8 @@ function itemView(x){const s=space(x.space),mine=W(x,me()),st=stOf(x,me());
 /* the Classroom page (same route for managers and teachers) */
 function page(){const sel=C.sel,s=sel.space&&space(sel.space);
  if(sel.item){const x=C.items.find(i=>i.id===sel.item);if(x)return {eb:'Classroom',h:x.title,sub:'',body:`<div class="hrow"><button class="btn sm ghost" data-a="crBack">${ico('back',16)} ${E(space(x.space).name)}</button></div>`+itemView(x)}}
- if(s){const tabs=[['stream','Stream'],['work','Classwork'],['people',isMgr()?'Progress':'People']];const t=sel.tab||'stream';
-  return {eb:'Classroom',h:s.name,sub:'',body:`<div class="hrow"><button class="btn sm ghost" data-a="crHome">${ico('back',16)} All spaces</button></div>${spaceHead(s)}<div class="utabs">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" data-a="crTab" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>`+(t==='stream'?stream(s):t==='work'?classwork(s):isMgr()?people(s):`<div class="card"><h3>Teachers in this space</h3>${membersOf(s).map(n=>`<div class="row"><b>${E(n)}</b></div>`).join('')}</div>`)}}
+ if(s){const tabs=[['stream','Stream'],['work','Classwork'],['boards','Whiteboards'],['people',isMgr()?'Progress':'People']];const t=sel.tab||'stream';
+  return {eb:'Classroom',h:s.name,sub:'',body:`<div class="hrow"><button class="btn sm ghost" data-a="crHome">${ico('back',16)} All spaces</button></div>${spaceHead(s)}<div class="utabs">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" data-a="crTab" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>`+(t==='stream'?stream(s):t==='work'?classwork(s):t==='boards'?boards(s):isMgr()?people(s):`<div class="card"><h3>Teachers in this space</h3>${membersOf(s).map(n=>`<div class="row"><b>${E(n)}</b></div>`).join('')}</div>`)}}
  return {eb:isMgr()?'Team':'Teacher · '+ME_T,h:'Classroom',sub:isMgr()?'Our own Google Classroom: share resources, set tasks and quizzes, review work and see who has done what. Finished CPD is added to each teacher\'s profile.':'Your training spaces, tasks and resources in one place.',body:home()}}
 
 /* ---------- actions ---------- */
@@ -132,6 +156,9 @@ Object.assign(ACT,{
   const pass=sc>=(x.pass||x.quiz.length);(C.work[x.id]=C.work[x.id]||{})[me()]={st:pass?'done':'returned',at:TODAY,score:sc};if(pass)logCpd(me(),x,sc);go();toast(pass?`Passed: ${sc} of ${x.quiz.length}.`:`${sc} of ${x.quiz.length}. Pass mark is ${x.pass}. Have another go.`)},
  crMark(d){const x=C.items.find(i=>i.id===d.id),w=C.work[x.id][d.n],el=document.getElementById('fb'+x.id+d.n.replace(/\W/g,''));w.st=d.v;w.fb=(el&&el.value||'').trim()||w.fb||'';if(d.v==='done')logCpd(d.n,x);go();toast(d.v==='done'?`Marked done for ${d.n}.`:`Returned to ${d.n} with your feedback.`)},
  crDel(d){if(!confirm('Delete this item and any work handed in?'))return;C.items=C.items.filter(i=>i.id!==d.id);delete C.work[d.id];C.sel.item=null;go()},
+ crBoard(d){const b=(C.boards||[]).find(x=>x.id===d.id);if(!b||!window.PPBoard)return;PPBoard.open(b,()=>{save();if(!document.getElementById('wb'))setTimeout(render,0)})},
+ crNewBoard(){modal('New whiteboard',`<div class="form"><label class="f">Name<input id="nbT" type="text" placeholder="For example: Stage 4 back crawl drill"></label><p class="sub" style="margin:4px 0">Start from</p><div class="cr-tpls">${PPBoardTemplates.map((t,i)=>`<label class="cr-tpl"><input type="radio" name="nbB" value="${t[0]}" ${i===2?'checked':''}><img src="${PPBoardThumb({bg:t[0],items:[]})}" alt=""><span>${t[1]}</span></label>`).join('')}</div></div>`,`<button class="btn navy" data-a="crSaveBoard">Create and open</button><button class="btn ghost" data-a="close">Cancel</button>`)},
+ crSaveBoard(){const t=(document.getElementById('nbT').value||'').trim()||'Untitled board',bg=(document.querySelector('input[name=nbB]:checked')||{}).value||'blank';const b={id:uid(),space:C.sel.space,title:t,template:bg,updated:TODAY,pages:[{bg,items:[]}]};C.boards=C.boards||[];C.boards.push(b);close();C.sel.tab='boards';save();render();ACT.crBoard({id:b.id})},
  crNewSpace(){modal('New space',`<div class="form"><label class="f">Name<input id="nsN" type="text" placeholder="For example: Pre-school teachers"></label><label class="f">What it is for<input id="nsD" type="text"></label><label class="f">Who is in it<select id="nsM"><option value="all">All teachers</option><option value="pick">Pick teachers</option></select></label><div class="cr-pick">${teachers().map(n=>`<label><input type="checkbox" name="nsP" value="${E(n)}"> ${E(n)}</label>`).join('')}</div></div>`,`<button class="btn navy" data-a="crSaveSpace">Create space</button><button class="btn ghost" data-a="close">Cancel</button>`)},
  crSaveSpace(){const n=(document.getElementById('nsN').value||'').trim();if(!n){toast('Give the space a name.');return}const pick=[...document.querySelectorAll('input[name=nsP]:checked')].map(i=>i.value);const all=document.getElementById('nsM').value==='all';
   const cols=['#00223a','#309985','#e8a300','#5b4fd0','#d1495b','#03bedb'];const s={id:uid(),name:n,desc:document.getElementById('nsD').value||'',color:cols[C.spaces.length%cols.length],members:all?'all':pick};C.spaces.push(s);close();C.sel={space:s.id,tab:'work'};go();toast('Space created.')},
@@ -140,17 +167,20 @@ Object.assign(ACT,{
   <div class="two"><label class="f">Topic<input id="niTp" type="text" list="niTl" placeholder="For example: CPD"><datalist id="niTl">${topics.map(x=>`<option value="${E(x)}">`).join('')}</datalist></label>${t!=='material'?`<label class="f">Due<input id="niD" type="date"></label>`:''}</div>
   <label class="f">Instructions or content<textarea id="niB" rows="4"></textarea></label>
   <div class="two"><label class="f">Link title<input id="niLt" type="text" placeholder="Optional"></label><label class="f">Link<input id="niLu" type="url" placeholder="https:// or a page in the hub"></label></div>
+  ${(C.boards||[]).some(b=>b.space===s.id)?`<label class="f">Whiteboard (optional)<select id="niW"><option value="">None</option>${C.boards.filter(b=>b.space===s.id).map(b=>`<option value="${b.id}">${E(b.title)}</option>`).join('')}</select></label>`:''}
   ${t==='task'?`<label class="cr-chk"><input type="checkbox" id="niA"> Read and confirm only (no work to hand in)</label>`:''}
   ${t!=='material'?`<label class="cr-chk"><input type="checkbox" id="niC" checked> Counts as CPD (added to the teacher's profile when done)</label>`:''}
   ${t==='quiz'?`<p class="note">${ico('info',16)} One question per line: question | right answer | wrong answer | wrong answer</p><label class="f">Questions<textarea id="niQ" rows="4" placeholder="What does BLABT stand for? | Body, Legs, Arms, Breathing, Timing | Balance, Legs, Arms, Breath, Technique"></textarea></label>`:''}
   <p class="sub">Set for everyone in ${E(s.name)} (${membersOf(s).length} teachers).</p></div>`,`<button class="btn navy" data-a="crSaveNew" data-t="${t}">Post</button><button class="btn ghost" data-a="close">Cancel</button>`)},
  crSaveNew(d){const g=id=>{const e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:e.value.trim()):''};const title=g('niT');if(!title){toast('Give it a title.');return}
-  const x={id:uid(),space:C.sel.space,topic:g('niTp')||'General',type:d.t,title,body:g('niB'),links:g('niLu')?[{t:g('niLt')||g('niLu'),u:g('niLu')}]:[],due:g('niD')||'',ack:!!g('niA'),cpd:d.t!=='material'&&!!g('niC'),assigned:'members',created:TODAY};
+  const x={id:uid(),space:C.sel.space,topic:g('niTp')||'General',type:d.t,title,body:g('niB'),links:g('niLu')?[{t:g('niLt')||g('niLu'),u:g('niLu')}]:[],due:g('niD')||'',board:g('niW')||'',ack:!!g('niA'),cpd:d.t!=='material'&&!!g('niC'),assigned:'members',created:TODAY};
   if(d.t==='quiz'){const qs=(g('niQ')||'').split('\n').map(l=>l.split('|').map(z=>z.trim()).filter(Boolean)).filter(a=>a.length>=3);if(!qs.length){toast('Add at least one question.');return}
    x.quiz=qs.map(a=>{const o=a.slice(1),order=o.map((v,i)=>[v,i]).sort((p,q)=>p[0].length-q[0].length);return {q:a[0],o:order.map(z=>z[0]),a:order.findIndex(z=>z[1]===0)}});x.pass=Math.max(1,Math.ceil(x.quiz.length*0.8))}
   C.items.push(x);close();C.sel.tab='work';go();toast(`Posted to ${space(x.space).name}.`)}
 });
 
+function thumbs(){document.querySelectorAll('canvas[data-thumb]').forEach(c=>{const b=(C.boards||[]).find(x=>x.id===c.dataset.thumb);if(b&&window.PPBoardThumb){b.thumb=PPBoardThumb(b.pages[0]);const i=new Image();i.src=b.thumb;i.alt='';c.replaceWith(i)}});save()}
+const _rt=render;render=function(sc){_rt(sc);if(document.querySelector('canvas[data-thumb]'))setTimeout(thumbs,30)};
 /* ---------- wire into the hub ---------- */
 A.class=page;T.class=page;
 const nav=['class','Classroom','swim',()=>isMgr()?toReview():myTodo().length];
