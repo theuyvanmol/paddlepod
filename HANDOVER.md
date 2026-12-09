@@ -37,6 +37,15 @@ Website bookings, waiting lists, move requests and enquiries are saved in localS
 - The how-it-works guide shows once per browser (localStorage), not every visit.
 - `tests/portal.py` runs the five real jobs (book a swimmer, offer a waiting-list space, log feedback, find cover, see who is due an observation) plus menu, coordinator and phone checks.
 
+
+## Classroom (9 Dec 2026)
+- `account/classroom.js`: PaddlePod's own Google Classroom, in Team > Classroom for admins and coordinators and in the teacher menu.
+- Spaces (All teachers, New teacher induction, Baby and Toddler, Stages 8 to 10 and SwimFit, SEND) each have a Stream (posts and comments), Classwork grouped by topic, and a Progress grid.
+- Classwork types: Material, Task (written answer and link, or read and confirm), Quiz (auto-marked, pass mark). Managers review handed-in work: Mark done or Return with feedback.
+- Work marked "Counts as CPD" is added to the teacher's profile (Training and goals) when done. Home to-do shows work to review; teacher Today shows their Classroom to-do.
+- Saved in this browser (`pp.class.v1`) until the database. File uploads need storage; for now work and materials take links.
+- `tests/classroom.py` covers the manager and teacher journeys.
+
 ## Go-live checklist (blockers first)
 1. Shared database + staff logins (bookings only live in one browser today; /account/ is open to anyone with the link).
 2. Payments (Stripe), confirmation emails and texts.

@@ -9,7 +9,7 @@ const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 const STAFF=['super','admin','coord'];
 
 /* ---------- coordinator role ---------- */
-const COORD_IDS=['dash','timetable','sow','cover','staff','people','obstrack','themes','tasks'];
+const COORD_IDS=['dash','timetable','sow','cover','staff','people','obstrack','themes','class','tasks'];
 NAV.coord=COORD_IDS.map(id=>NAV.admin.find(n=>n[0]===id)).filter(Boolean);
 VIEWS.coord=A;FIRST.coord='dash';FIRST.super=FIRST.super||'dash';
 const rb=document.querySelector('#roles button[data-r="teacher"]');
@@ -33,11 +33,12 @@ const HUBS=[
    ['cust','Customers','users',['cust','inbox']],
    ['msg','Messages','mail',['email','sms','mkt']]]],
  ['Team',[
-   ['team','Team','users',['people','obstrack','themes','staff','retention']]]],
+   ['team','Team','users',['people','obstrack','themes','staff','retention']],
+   ['class','Classroom','swim',['class']]]],
  ['Business',[
    ['biz','Money and reports','pound',['pay','books','reports','costs','cafe','log']],
    ['set','Settings','sliders',['settings','brand','setup']]]]];
-const TABNAME={dash:'Home',tasks:'Tasks and notes',cover:'Cover',timetable:'Timetable',planner:'Plan classes',sow:'Lesson plans',web:'Website bookings',waitlist:'Waiting lists',progress:'Certificates',skillsrep:'Skills check',movers:'Moving up',classages:'Class ages',cust:'Customers',inbox:'Enquiries',email:'Emails',sms:'Texts',mkt:'Offers and campaigns',people:'Staff profiles',obstrack:'Observation tracker',themes:'Themes and CPD',staff:'Rota and holidays',retention:'Retention',pay:'Payments',books:'Accounts',reports:'Reports',costs:'Cost savings',cafe:'Cafe and tills',log:'History',brand:'Website content',settings:'Settings',setup:'Team and access'};
+const TABNAME={class:'Classroom',dash:'Home',tasks:'Tasks and notes',cover:'Cover',timetable:'Timetable',planner:'Plan classes',sow:'Lesson plans',web:'Website bookings',waitlist:'Waiting lists',progress:'Certificates',skillsrep:'Skills check',movers:'Moving up',classages:'Class ages',cust:'Customers',inbox:'Enquiries',email:'Emails',sms:'Texts',mkt:'Offers and campaigns',people:'Staff profiles',obstrack:'Observation tracker',themes:'Themes and CPD',staff:'Rota and holidays',retention:'Retention',pay:'Payments',books:'Accounts',reports:'Reports',costs:'Cost savings',cafe:'Cafe and tills',log:'History',brand:'Website content',settings:'Settings',setup:'Team and access'};
 const navItem=id=>(NAV[S.role]||[]).find(n=>n[0]===id);
 const badge=id=>{const n=navItem(id);try{return n&&n[3]?(+n[3]()||0):0}catch(e){return 0}};
 const hubsFor=r=>HUBS.map(([sec,items])=>[sec,items.map(h=>[h[0],h[1],h[2],h[3].filter(id=>(NAV[r]||[]).some(n=>n[0]===id))]).filter(h=>h[3].length)]).filter(s=>s[1].length);
@@ -76,12 +77,14 @@ function todo(){const F=window.F3,r=S.role,out=[];const add=(n,label,go,tone,btn
   add(S.overdueReg?1:0,'register not completed','staff','amber','Chase');
   add(fol.length,'staff follow-ups due','people','amber','Follow up');
   add(obsOver,'teachers overdue an observation','obstrack','amber','Plan');
+  add(window.PPClass?PPClass.toReview():0,'pieces of Classroom work to review','class','blue','Review');
   add(certs,'staff certificates expiring soon','people','amber','Check');
   add(badge('sms'),'texts to read','sms','blue','Read');
  }else{
   add(fol.length,'follow-ups due, from your log and observations','people','amber','Follow up');
   add(obsOver,'teachers overdue an observation','obstrack','red','Plan');
   add(F?ppl.map(p=>F.trow(p.n)).filter(x=>x.st==='Due soon').length:0,'observations due in the next 4 weeks','obstrack','amber','See');
+  add(window.PPClass?PPClass.toReview():0,'pieces of Classroom work to review','class','blue','Review');
   add(S.cover.filter(c=>!c.to).length,'classes need a cover teacher','cover','red','Find cover');
   add(certs,'staff certificates expiring soon','people','amber','Check');
  }
