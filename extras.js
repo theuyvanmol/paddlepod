@@ -18,6 +18,13 @@ ready(()=>{
   pn.addEventListener('click',e=>{if(e.target===pn||e.target.closest('a'))set(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pn.hidden)set(false)})}
  const foot=document.getElementById('uicore-tb-footer')||document.querySelector('footer');
  const heroes=[...document.querySelectorAll('.pp-hero')];
+ /* hero: the PaddlePod video plays muted on a loop behind the text (photo stays as the fallback);
+    skipped for people who ask for reduced motion or data saving. "Watch the video" opens it with sound. */
+ if(heroes[0]&&path==='/'){const h=heroes[0];const calm=matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData);
+  if(!calm){const v=el('<div class="fx-hvid" aria-hidden="true"><iframe tabindex="-1" title="" allow="autoplay; encrypted-media" src="https://www.youtube-nocookie.com/embed/etRPnb6dcGg?autoplay=1&mute=1&loop=1&playlist=etRPnb6dcGg&controls=0&disablekb=1&fs=0&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3"></iframe></div>');
+   h.insertBefore(v,h.firstChild);h.classList.add('fx-has-vid');
+   const fit=()=>{const r=h.getBoundingClientRect(),f=v.firstChild;let w=r.width,hh=w*9/16;if(hh<r.height){hh=r.height;w=hh*16/9}f.style.width=w+'px';f.style.height=hh+'px'};fit();addEventListener("resize",fit);addEventListener("load",fit);setTimeout(fit,1500);
+   v.firstChild.addEventListener('load',()=>setTimeout(()=>v.classList.add('on'),1200))}}
  /* hero: a calm "Watch the video" button instead of autoplay */
  if(heroes[0]&&path==='/'){const bt=heroes[0].querySelector('.pp-btns,.elementor-widget-button')||heroes[0];const wb=el('<button type="button" class="fx-watch" aria-label="Watch the PaddlePod video"><span>&#9654;</span> Watch the video</button>');
   const row=heroes[0].querySelector('.pp-btns');(row||bt).appendChild(wb);

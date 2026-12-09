@@ -84,3 +84,15 @@ h1,h2,h3,h4,.elementor-heading-title,.pp-title{font-family:"PPDyna","DynaPuff","
 .fx-mnav p{color:#9fbdce;font-size:14px;text-align:center;margin:0}.fx-mnav p a{display:inline;font-size:14px;color:#fff;padding:0}
 .uicore-toggle.uicore-ham.fx-on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")!important}
 @media (max-width:768px){#ppsw{left:auto!important;right:8px!important}}
+
+/* hero video loop + seamless wave into the navy trust strip */
+.pp-hero.fx-has-vid{position:relative;overflow:hidden}
+.fx-hvid{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.fx-hvid.on{opacity:1}
+.fx-hvid iframe{max-width:none!important;max-height:none!important;min-height:0!important;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1.12);border:0;pointer-events:none}
+.pp-hero.fx-has-vid::before{z-index:1}
+.pp-hero.fx-has-vid>.e-con-inner{position:relative;z-index:2}
+.pp-hero.fx-has-vid::before{background:linear-gradient(90deg,rgba(0,34,58,.94) 0%,rgba(0,34,58,.86) 32%,rgba(0,34,58,.5) 56%,rgba(0,34,58,.15) 80%,rgba(0,34,58,.05) 100%)!important}
+@media (max-width:768px){.pp-hero.fx-has-vid::before{background:linear-gradient(180deg,rgba(0,34,58,.78),rgba(0,34,58,.7) 60%,rgba(0,34,58,.8))!important}}
+.home .pp-hero.pp-wave-w::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath fill='%2300223a' d='M0 58C240 96 480 104 760 70S1210 8 1440 44V100H0Z'/%3E%3C/svg%3E")!important;z-index:3}
+.pp-price{white-space:normal!important;display:inline}
