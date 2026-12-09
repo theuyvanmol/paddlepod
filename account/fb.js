@@ -13,13 +13,13 @@ const tabs=(key,list,cur)=>`<div class="utabs">${list.map(x=>`<button class="${c
 const head=(eb,h,sub)=>({eb,h,sub});
 
 /* ================= swimmers (sample) ================= */
-F.sw=[];for(let i=0;i<48;i++){const h=H('s'+i),n=FN[h%FN.length]+' '+LN[(h>>6)%LN.length],t=i%4,tc=TEACH[(h>>9)%5];
+F.sw=[];for(let i=0;i<48;i++){const h=H('s'+i),n=FN[h%FN.length]+' '+LN[(h>>>6)%LN.length],t=i%4,tc=TEACH[(h>>>9)%5];
   let prog,ageM,stage=0,total=8;
-  if(t===0){prog='Nemo Toddlers';ageM=20+(h>>3)%16;total=6}
-  else if(t===1){prog='Nemo Pre-school';ageM=38+(h>>3)%20;total=6}
-  else{stage=1+(h>>3)%9;prog='Nemo Juniors Stage '+stage;ageM=60+stage*8+(h>>5)%6}
-  const done=t>1?(h>>7)%9>5?total:(h>>11)%total:(h>>11)%(total+1);
-  F.sw.push({n,parent:PF[(h>>4)%PF.length]+' '+n.split(' ')[1],prog,ageM,stage,total,done:Math.min(done,total),last:(h>>13)%41,rate:.4+((h>>15)%10)/10,tc,t})}
+  if(t===0){prog='Nemo Toddlers';ageM=20+(h>>>3)%16;total=6}
+  else if(t===1){prog='Nemo Pre-school';ageM=38+(h>>>3)%20;total=6}
+  else{stage=1+(h>>>3)%9;prog='Nemo Juniors Stage '+stage;ageM=60+stage*8+(h>>>5)%6}
+  const done=t>1?(h>>>7)%9>5?total:(h>>>11)%total:(h>>>11)%(total+1);
+  F.sw.push({n,parent:PF[(h>>>4)%PF.length]+' '+n.split(' ')[1],prog,ageM,stage,total,done:Math.min(done,total),last:(h>>>13)%41,rate:.4+((h>>>15)%10)/10,tc,t})}
 const age=m=>m<24?m+' months':Math.floor(m/12)+' yr'+(m%12?' '+m%12+' mo':'');
 F.moved={};
 
