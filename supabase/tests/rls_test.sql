@@ -25,9 +25,9 @@ update profiles set role = 'coordinator' where id = '00000000-0000-0000-0000-000
 update profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000d1';
 update profiles set role = 'super' where id = '00000000-0000-0000-0000-0000000000e1';
 delete from families where owner in (select id from profiles where role <> 'parent');
-insert into staff (id, profile_id, full_name) values
-  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000a1', 'Teacher One'),
-  ('10000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000a2', 'Teacher Two');
+select t.ok((select count(*) from staff) = 5, 'staff roles create staff records');
+update staff set id = '10000000-0000-0000-0000-000000000001' where profile_id = '00000000-0000-0000-0000-0000000000a1';
+update staff set id = '10000000-0000-0000-0000-000000000002' where profile_id = '00000000-0000-0000-0000-0000000000a2';
 insert into swimmers (id, family_id, first_name, dob, stage_key)
   select '20000000-0000-0000-0000-00000000000a', id, 'Ava', '2024-01-10', 'B&T - 18-30' from families where owner = '00000000-0000-0000-0000-00000000000a';
 insert into swimmers (id, family_id, first_name, dob, stage_key)
@@ -107,7 +107,7 @@ select t.ok((select count(*) from observations) = 1, 'teacher sees only their ow
 select t.ok((select count(*) from coord_log) = 0, 'teacher does not see others'' log entries');
 select t.ok((select count(*) from swimmers) = 1, 'teacher sees swimmers in their own classes only');
 select t.ok((select count(*) from families) = 0, 'teacher cannot see family contact details');
-select t.ok((select count(*) from staff) = 2, 'teacher sees the staff list');
+select t.ok((select count(*) from staff) = 5, 'teacher sees the staff list');
 select t.ok(respond('observations', '40000000-0000-0000-0000-000000000001', 'Thanks, will work on it'), 'teacher responds to their observation');
 select t.ok(not respond('observations', '40000000-0000-0000-0000-000000000002', 'hijack'), 'teacher cannot respond on another teacher''s observation');
 update observations set scores = '{"safety":4}';

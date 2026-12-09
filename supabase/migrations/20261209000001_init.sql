@@ -5,7 +5,6 @@
 --   3. timetable, bookings, waiting lists, enquiries  6. access rules (row level security) and audit log
 -- Roles: parent, teacher, coordinator, admin, super. Everyone signs in with Supabase Auth.
 
-create extension if not exists pgcrypto;
 
 -------------------------------------------------------------------------------
 -- 1. Reference data
@@ -142,6 +141,7 @@ create table public.bookings (
   flags jsonb not null default '[]',          -- age-gap / too-young checks for the office
   source text not null default 'website' check (source in ('website','office','parent')),
   paid boolean not null default false,
+  emails text[] not null default '{}',          -- which emails have been sent ('booking','cancel'), so none go twice
   created_by uuid default auth.uid(),
   created_at timestamptz not null default now()
 );
@@ -348,6 +348,17 @@ begin
 end $$;
 create trigger profiles_guard_role before update on public.profiles for each row execute function public.guard_role();
 
+-- giving someone a staff role creates their staff record, so they appear in rotas, observations and Classroom
+create function public.ensure_staff() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.role in ('teacher','coordinator','admin','super') and not exists (select 1 from staff where profile_id = new.id) then
+    insert into staff (profile_id, full_name, job_title)
+    values (new.id, coalesce(nullif(new.full_name,''), new.email), case new.role when 'teacher' then 'Swim teacher' when 'coordinator' then 'Coordinator' else 'Office' end);
+  end if;
+  return new;
+end $$;
+create trigger profiles_ensure_staff after update of role on public.profiles for each row execute function public.ensure_staff();
+
 -- live availability: how many places are taken per session (no personal data leaves the database)
 create function public.session_taken(keys text[]) returns table(session_key text, taken int) language sql stable security definer set search_path = public as
 $$ select b.session_key, sum(b.places)::int from bookings b where b.session_key = any(keys) and b.status <> 'cancelled' group by b.session_key $$;
@@ -388,7 +399,7 @@ begin
   select coalesce(sum(places),0) into used from bookings where session_key = k and status <> 'cancelled';
   if used + need > cap then return jsonb_build_object('error','Not enough places left','left', greatest(0, cap - used)); end if;
   loop
-    r := 'PP-' || upper(substr(encode(gen_random_bytes(4),'hex'),1,6));
+    r := 'PP-' || upper(substr(md5(gen_random_uuid()::text),1,6));
     exit when not exists (select 1 from bookings where ref = r);
   end loop;
   insert into bookings (ref, family_id, session_key, kind, venue_id, date, time, title, swimmers, adults, places, contact, price_pence, status, flags, source)

@@ -1,0 +1,5 @@
+# Supabase CLI settings (only used if you deploy with the Supabase CLI).
+# Guests book without logging in, so the email function must accept calls without a login.
+# It only emails the address already on a booking, once, so this is safe.
+[functions.send-email]
+verify_jwt = false
