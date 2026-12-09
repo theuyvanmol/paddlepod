@@ -36,6 +36,15 @@ G.form=null;G.lf=null;
 const save=()=>{try{const c=Object.assign({},G,{form:null,lf:null});localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const avg=o=>{const v=Object.values(o.r).filter(Boolean);return v.length?v.reduce((a,b)=>a+ +b,0)/v.length:0};
+const NEWN={safety:'Safety and positioning',plan:'Lesson structure and planning',comms:'Communication',prof:'Professionalism',eng:'Engagement and control',enth:'Enthusiasm and tempo',blabt:'Teaching knowledge / BLABT',aids:'Use of aids',flow:'Lesson flow'};
+const FSHORT={safety:'Safety',plan:'Plan',comms:'Comms',prof:'Prof.',eng:'Eng. & Behav.',enth:'Enthus. & Tempo',inc:'Inc. & Diff.',blabt:'BLABT',aids:'Aids',flow:'Flow'};
+const OSTAT=['Planned','Completed','Follow Up Needed','Rescheduled','Cancelled'];
+const PATH=['Continue supported','Developing independence','Ready for standard observation'];
+const RLBL=['','Immediate support needed','Developing','Good standard','Strong practice'],NLBL=['','Needs support','Developing','Working independently','Growing in confidence'];
+const overall=o=>{const v=Object.values(o.r||{}).filter(Boolean).map(Number);if(!v.length)return 0;if(+o.r.safety===1)return 1;return Math.round(v.reduce((a,b)=>a+b,0)/v.length)};
+const addD=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const nextDue=o=>{const r=overall(o);return r?addD(o.date,r===1?14:r===2?42:182):''};
+const done=o=>(o.status||'Completed')!=='Planned'&&(o.status||'Completed')!=='Cancelled'&&(o.status||'Completed')!=='Rescheduled';
 const tObs=t=>G.obs.filter(o=>o.teacher===t).sort((a,b)=>b.date.localeCompare(a.date));
 const tAvg=t=>{const l=tObs(t);return l.length?l.reduce((a,o)=>a+avg(o),0)/l.length:0};
 const openActs=t=>G.log.filter(l=>(!t||l.teacher===t)&&l.follow&&l.status!=='resolved');
@@ -47,7 +56,7 @@ const mkI=s=>`<input type="text" id="${s}">`;
 /* ---------- examples (clearly labelled) ---------- */
 function loadExamples(){
   const ts=REAL.filter(n=>n!=='Paige Paterson'),r=H;
-  const mk=(i,t,dd,good)=>{const h=r(t+i);const rr={};FOCUS.forEach((f,j)=>{rr[f[0]]=good?3+((h>>j)&1):1+((h>>(j+2))%3)});return {id:uid(),example:1,date:dd,teacher:t,observer:OBSERVERS[h%7],venue:VEN[h%2],stage:STG[3+h%14][0],focus:FOCUS[h%10][1],type:'Standard',r:rr,saw:{},act:{},strengths:good?'Calm, clear and confident.':'',dev:good?'':FOCUS[h%10][1],follow:!good,next:'2027-02-10'}};
+  const mk=(i,t,dd,good)=>{const h=r(t+i);const rr={};FOCUS.forEach((f,j)=>{rr[f[0]]=good?3+((h>>>j)&1):1+((h>>>(j+2))%3)});return {id:uid(),example:1,date:dd,teacher:t,observer:OBSERVERS[h%7],venue:VEN[h%2],stage:STG[3+h%14][0],focus:FOCUS[h%10][1],type:'Standard',r:rr,saw:{},act:{},strengths:good?'Calm, clear and confident.':'',dev:good?'':FOCUS[h%10][1],follow:!good,next:''}};
   ts.slice(0,18).forEach((t,i)=>G.obs.push(mk(i,t,`2026-${i%2?'10':'09'}-${String(3+(i*3)%24).padStart(2,'0')}`,i%3===0)));
   const lg=(t,k,note,sup,fol,due,st,out)=>G.log.push({id:uid(),example:1,teacher:t,date:'2026-10-27',venue:VEN[H(t)%2],coordinator:'Zoe',kind:k,area:'',note,support:sup,follow:fol,due,status:st,doneBy:st==='resolved'?'Fiona':'',outcome:out||'',response:''});
   lg('Amy Brown','concern','Lesson plan was not on poolside for the 17:15 class.','Reminded her where plans are kept.','Check the plan is poolside at the next shift','2026-11-02','open');
@@ -95,29 +104,31 @@ function pObs(p){
   return `<div class="card"><div class="ch"><div><h3>Observations</h3><span class="sub">Entered once on the PaddlePod observation form. They update this profile, the matrix, the themes page and the follow-up list.</span></div><button class="btn sm navy" data-a="f3NewObs" data-n="${E(p.n)}">${ico('plus',16)} New observation</button></div>
   ${l.length?`<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><span>Observations</span><b>${l.length}</b></div><div class="kpi"><span>Average score</span><b>${tAvg(p.n).toFixed(1)}</b></div><div class="kpi"><span>Last observed</span><b style="font-size:20px">${fd(l[0].date)}</b></div></div>
   <h4 style="margin:14px 0 6px">Average by focus area</h4>${byF.map(b=>`<div class="row"><div class="grow">${E(b[0])}</div>${b[1]?`${bar3(b[1])}<b class="num" style="min-width:36px;text-align:right">${b[1].toFixed(1)}</b>`:'<span class="sub">Not rated</span>'}</div>`).join('')}`:'<div class="empty">No observations yet. Add the first one with the form.</div>'}</div>
-  ${l.map(o=>`<div class="card"><div class="ch"><div><div class="eb">${fd(o.date)} · ${E(o.venue)} · ${E(o.stage)}</div><h3>${E(o.focus)}</h3><span class="sub">Observer ${E(o.observer)} · ${o.type==='New teacher'?'New teacher guide':'Standard guide'}${o.example?' · example':''}</span></div><span class="pill ${rtone(avg(o))}">${avg(o).toFixed(1)}</span></div>
+  ${l.map(o=>`<div class="card"><div class="ch"><div><div class="eb">${fd(o.date)}${o.time?' '+o.time:''} · ${E(o.venue)} · ${E(o.stage)}${o.status&&o.status!=='Completed'?' · '+E(o.status):''}</div><h3>${E(o.focus)}</h3><span class="sub">Observer ${E(o.observer)} · ${o.type==='New teacher'?'New teacher guide':'Standard guide'}${o.example?' · example':''}</span></div><span class="pill ${overall(o)?rtone(overall(o)):'grey'}" title="Average ${avg(o).toFixed(1)}">${overall(o)?'Overall '+overall(o)+' · '+(o.type==='New teacher'?NLBL:RLBL)[overall(o)]:E(o.status||'Planned')}</span></div>
    <div class="chips">${FOCUS.filter(f=>o.r[f[0]]).map(f=>`<span class="chip static">${E(f[1].split(' ')[0])} <b>${o.r[f[0]]}</b></span>`).join('')}</div>
-   ${o.strengths?`<p style="margin-top:8px"><b>Strengths:</b> ${E(o.strengths)}</p>`:''}${o.dev?`<p><b>Development:</b> ${E(o.dev)}</p>`:''}${o.follow?`<p class="sub">Follow-up${o.next?' on '+fd(o.next):''}</p>`:''}
+   ${o.strengths?`<p style="margin-top:8px"><b>Strengths:</b> ${E(o.strengths)}</p>`:''}${o.dev?`<p><b>Development:</b> ${E(o.dev)}</p>`:''}${o.path?`<p><b>Pathway:</b> ${E(o.path)}</p>`:''}${o.next?`<p class="sub">${o.follow?'Follow-up':'Next observation due'} ${fd(o.next)}</p>`:''}
    <div class="hrow" style="margin-top:8px"><button class="btn sm ghost" data-a="f3EditObs" data-id="${o.id}">Edit</button><button class="btn sm ghost" data-a="f3DelObs" data-id="${o.id}">Delete</button></div></div>`).join('')}`;
 }
 const bar3=v=>`<span class="fbar ${rtone(v)==='red'?'red':rtone(v)==='amber'?'amber':''}"><i style="width:${v/4*100}%"></i></span>`;
+window.__f3form=()=>{if(G.form){readForm();render()}};
 function obsForm(){
   const o=G.form,nw=o.type==='New teacher',Gd=nw?GUIDE.new:GUIDE.std,list=FOCUS.filter(f=>Gd[f[0]]||!GUIDE.std.safety);
   const opt=(arr,cur)=>arr.map(x=>`<option ${x===cur?'selected':''}>${E(x)}</option>`).join('');
   return {eb:'Staff profile',h:'Observation feedback form',sub:'The PaddlePod form, in one place. Saving adds it to the teacher profile, the matrix check and the themes.',body:`
   <div class="hrow"><button class="btn sm ghost" data-a="f3FormX">${ico('back',16)} Back</button></div>
   <div class="card"><div class="form"><div class="two"><label class="f">Teacher<select id="f3t">${opt(F.ppl.map(p=>p.n),o.teacher)}</select></label><label class="f">Observer<select id="f3ob">${opt(OBSERVERS,o.observer)}</select></label></div>
-  <div class="two"><label class="f">Observation type<select id="f3ty">${opt(['Standard','New teacher'],o.type)}</select></label><label class="f">Lesson date<input type="date" id="f3d" value="${o.date}"></label></div>
+  <div class="two"><label class="f">Observation type<select id="f3ty">${opt(['Standard','New teacher'],o.type)}</select></label><label class="f">Status<select id="f3ss">${opt(OSTAT,o.status||'Completed')}</select></label></div>
+  <div class="two"><label class="f">Lesson date<input type="date" id="f3d" value="${o.date}"></label><label class="f">Lesson time<input type="time" id="f3tm" value="${o.time||''}"></label></div>
   <div class="two"><label class="f">Venue<select id="f3v">${opt(VEN,o.venue)}</select></label><label class="f">Stage or class<select id="f3s">${STG.map(s=>`<option value="${E(s[0])}" ${s[0]===o.stage?'selected':''}>${E(s[0])}</option>`).join('')}</select></label></div>
   <label class="f">Main focus<select id="f3f">${opt(FOCUS.map(f=>f[1]),o.focus)}</select></label></div>
-  <p class="note" style="margin-top:12px">${ico('info',16)} ${nw?'New teacher guide: 1 needs support, 2 developing, 3 working independently, 4 growing in confidence.':'Rating guide: 1 below standard, 2 developing, 3 good standard, 4 strong practice.'} Tap a score to see what it means.</p></div>
-  ${list.map(([k,n])=>`<div class="card"><h3>${E(n)}</h3><div class="f3r">${[1,2,3,4].map(i=>`<button class="v${i} ${+o.r[k]===i?'on':''}" data-a="f3Rate" data-k="${k}" data-v="${i}">${i}</button>`).join('')}</div><div class="sub" style="margin:8px 0">${+o.r[k]&&Gd[k]?E(Gd[k][o.r[k]-1]):'Tap a score to see what it means.'}</div>
+  <p class="note" style="margin-top:12px">${ico('info',16)} ${nw?'New teacher guide: 1 needs support, 2 developing, 3 working independently, 4 growing in confidence.':'Rating guide: 1 immediate support needed, 2 developing, 3 good standard, 4 strong practice. Overall rating follows the tracker: a safety score of 1 makes the overall 1, otherwise it is the rounded average.'} Tap a score to see what it means.</p></div>
+  ${list.map(([k,n])=>`<div class="card"><h3>${E(nw?(NEWN[k]||n):n)}</h3><div class="f3r">${[1,2,3,4].map(i=>`<button class="v${i} ${+o.r[k]===i?'on':''}" data-a="f3Rate" data-k="${k}" data-v="${i}">${i}</button>`).join('')}</div><div class="sub" style="margin:8px 0">${+o.r[k]&&Gd[k]?E(Gd[k][o.r[k]-1]):'Tap a score to see what it means.'}</div>
    <div class="form"><div class="two"><label class="f">What I saw<textarea data-saw="${k}" rows="2">${E(o.saw[k]||'')}</textarea></label><label class="f">Agreed action or support<textarea data-act="${k}" rows="2">${E((o.act||{})[k]||'')}</textarea></label></div></div></div>`).join('')}
   <div class="card"><div class="form"><label class="f">Strengths seen<textarea id="f3st" rows="2">${E(o.strengths)}</textarea></label><label class="f">Development highlighted<textarea id="f3dv" rows="2">${E(o.dev)}</textarea></label>
-  <div class="two"><label class="f">Follow-up needed?<select id="f3fu"><option value="0" ${!o.follow?'selected':''}>No</option><option value="1" ${o.follow?'selected':''}>Yes</option></select></label><label class="f">Next steps or follow-up date<input type="date" id="f3nx" value="${o.next||''}"></label></div></div>
+  <div class="two"><label class="f">Follow-up needed?<select id="f3fu"><option value="0" ${!o.follow?'selected':''}>No</option><option value="1" ${o.follow?'selected':''}>Yes</option></select></label><label class="f">Next steps or follow-up date<input type="date" id="f3nx" value="${o.next||''}"><span class="sub">Leave blank to use the tracker rule: overall 1 in 2 weeks, 2 in 6 weeks, 3 or 4 in 6 months.</span></label></div>${nw?`<label class="f">New teacher pathway<select id="f3pw">${opt(PATH,o.path||PATH[0])}</select></label>`:''}</div>
   <div class="hrow" style="margin-top:14px"><button class="btn navy" data-a="f3SaveObs">Save observation</button><button class="btn ghost" data-a="f3FormX">Cancel</button></div></div>`};
 }
-function readForm(){const o=G.form,g=id=>{const e=document.getElementById(id);return e?e.value:null};if(g('f3t')===null)return;o.teacher=g('f3t');o.observer=g('f3ob');o.type=g('f3ty');o.date=g('f3d');o.venue=g('f3v');o.stage=g('f3s');o.focus=g('f3f');o.strengths=g('f3st');o.dev=g('f3dv');o.follow=g('f3fu')==='1';o.next=g('f3nx');document.querySelectorAll('[data-saw]').forEach(e=>o.saw[e.dataset.saw]=e.value);document.querySelectorAll('[data-act]').forEach(e=>(o.act=o.act||{})[e.dataset.act]=e.value)}
+function readForm(){const o=G.form,g=id=>{const e=document.getElementById(id);return e?e.value:null};if(g('f3t')===null)return;o.teacher=g('f3t');o.observer=g('f3ob');o.type=g('f3ty');o.date=g('f3d');o.venue=g('f3v');o.stage=g('f3s');o.focus=g('f3f');o.strengths=g('f3st');o.dev=g('f3dv');o.follow=g('f3fu')==='1';o.next=g('f3nx');o.time=g('f3tm')||'';o.status=g('f3ss')||'Completed';if(g('f3pw')!==null)o.path=g('f3pw');document.querySelectorAll('[data-saw]').forEach(e=>o.saw[e.dataset.saw]=e.value);document.querySelectorAll('[data-act]').forEach(e=>(o.act=o.act||{})[e.dataset.act]=e.value)}
 
 /* Teacher matrix */
 const LV=['Not started','Shadowed','Taught with support','Signed off to teach alone'];
@@ -159,6 +170,35 @@ function pTrn(p){
   <div class="card"><div class="ch"><h3>Development goals</h3></div>${t.goals.map((g,i)=>`<div class="row"><div class="grow"><b style="${g.done?'text-decoration:line-through;opacity:.6':''}">${E(g.n)}</b></div><button class="btn sm ghost" data-a="f3Goal" data-n="${E(p.n)}" data-i="${i}">${g.done?'Reopen':'Done'}</button></div>`).join('')||'<div class="empty">No goals yet.</div>'}<div class="hrow" style="margin-top:10px;flex-wrap:nowrap"><input type="text" id="t3g" placeholder="New goal" style="flex:1"><button class="btn sm navy" data-a="f3AddGoal" data-n="${E(p.n)}">Add</button></div></div>
   <div class="card"><div class="ch"><h3>Reviews and appraisals</h3></div>${t.reviews.map(r=>`<div class="row"><div class="grow"><b>${fd(r.d)}</b><div class="sub">${E(r.n)}</div></div></div>`).join('')||'<div class="empty">No reviews recorded.</div>'}<div class="hrow" style="margin-top:10px;flex-wrap:nowrap"><input type="text" id="t3r" placeholder="Review notes" style="flex:1"><button class="btn sm navy" data-a="f3Rev" data-n="${E(p.n)}">Add</button></div></div></div>`;
 }
+
+/* ---------- Observation tracker (matches the Observations Tracker workbook) ---------- */
+const GRPS=[['B&T','B&T'],['PS','PS'],['J','J'],['J+','J+']];
+function trow(n){const all=G.obs.filter(o=>o.teacher===n),c=all.filter(o=>done(o)&&overall(o));
+ const last=c.map(o=>o.date).sort().pop()||'',due=all.map(o=>o.next||(overall(o)?nextDue(o):'')).filter(Boolean).sort().pop()||'';
+ const days=last?Math.round((new Date(TODAY)-new Date(last))/864e5):'';
+ const st=!last?'Not yet observed':due&&TODAY>due?'Overdue':due&&(new Date(due)-new Date(TODAY))/864e5<=28?'Due soon':'Up to date';
+ const av=a=>a.length?Math.round(a.reduce((x,o)=>x+overall(o),0)/a.length*10)/10:'';
+ const lastO=c.filter(o=>o.date===last).pop();
+ return {n,tot:all.length,comp:c.length,last,due,days,st,avg:av(c),lr:lastO?overall(lastO):'',g:GRPS.map(g=>av(c.filter(o=>(o.stage||'').startsWith(g[0]+' ')||(o.stage||'').startsWith(g[0]+' -')))),note:openActs(n).length?openActs(n).length+' open follow-up'+(openActs(n).length>1?'s':''):''}}
+A.obstrack=function(){
+ const t=F.tab.otk||'ov',names=F.ppl.filter(p=>/teacher/i.test(p.role||'teacher')).map(p=>p.n);
+ const rows=names.map(trow),cnt=k=>rows.filter(r=>r.st===k).length,stc={'Overdue':'red','Due soon':'amber','Up to date':'green','Not yet observed':'grey'};
+ const sf=G.sel.otf||'all',vis=rows.filter(r=>sf==='all'||r.st===sf).sort((a,b)=>['Overdue','Due soon','Not yet observed','Up to date'].indexOf(a.st)-['Overdue','Due soon','Not yet observed','Up to date'].indexOf(b.st)||a.n.localeCompare(b.n));
+ const num=v=>v===''?'<span class="sub">-</span>':`<b class="num" style="color:var(--${v<1.5?'red':v<2.5?'amber':v<3.5?'blue':'green'})">${v}</b>`;
+ let body='';
+ if(t==='ov')body=`<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${['Overdue','Due soon','Up to date','Not yet observed'].map(k=>`<button class="kpi" data-a="f3OtF" data-v="${sf===k?'all':k}" style="text-align:left;cursor:pointer;${sf===k?'outline:2px solid var(--navy)':''}"><span>${k}</span><b style="color:var(--${stc[k]==='grey'?'muted':stc[k]})">${cnt(k)}</b></button>`).join('')}</div>
+  <div class="card"><div class="ch"><div><h3>Teacher overview</h3><span class="sub">Observations, last seen and next due. Next due follows the tracker: overall 1 in 2 weeks, 2 in 6 weeks, 3 or 4 in 6 months. Due soon means within 28 days.</span></div><button class="btn sm navy" data-a="f3NewObs" data-n="">${ico('plus',16)} New observation</button></div>
+  <div class="tbl"><table class="rt otk"><thead><tr><th>Teacher</th><th>Total</th><th>Completed</th><th>Last observed</th><th>Next due</th><th>Days since</th><th>Status</th><th>Average</th><th>Last</th><th>B&amp;T</th><th>PS</th><th>J</th><th>J+</th><th>Support notes</th></tr></thead><tbody>
+  ${vis.map(r=>`<tr><td><button class="lnk" data-a="f3Open" data-n="${E(r.n)}" data-t="tobs">${E(r.n)}</button></td><td>${r.tot}</td><td>${r.comp}</td><td>${r.last?fd(r.last):'-'}</td><td>${r.due?fd(r.due):'-'}</td><td>${r.days===''?'-':r.days}</td><td><span class="pill ${stc[r.st]}">${r.st}</span></td><td>${num(r.avg)}</td><td>${num(r.lr)}</td>${r.g.map(num).map(x=>`<td>${x}</td>`).join('')}<td class="sub">${E(r.note)}</td></tr>`).join('')}</tbody></table></div></div>`;
+ if(t==='focus'){const fr=names.map(n=>{const c=G.obs.filter(o=>o.teacher===n&&done(o)&&overall(o));return {n,tot:c.length,f:FOCUS.map(f=>{const v=c.map(o=>+o.r[f[0]]).filter(Boolean);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:''})}}).filter(r=>r.tot);
+  body=`<div class="card"><div class="ch"><div><h3>Teacher focus overview</h3><span class="sub">Average score in each focus area. Red and amber show where support or CPD would help.</span></div></div>${fr.length?`<div class="tbl"><table class="rt otk"><thead><tr><th>Teacher</th><th>Obs</th>${FOCUS.map(f=>`<th title="${E(f[1])}">${E(FSHORT[f[0]])}</th>`).join('')}</tr></thead><tbody>${fr.map(r=>`<tr><td><button class="lnk" data-a="f3Open" data-n="${E(r.n)}" data-t="tobs">${E(r.n)}</button></td><td>${r.tot}</td>${r.f.map(v=>`<td>${num(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">No completed observations yet.</div>'}</div>`}
+ if(t==='obs'){const M=[];for(let i=0;i<12;i++){const d=new Date(2026,6+i,1);M.push([d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),d.toLocaleDateString('en-GB',{month:'short',year:'2-digit'})])}
+  const obsv=[...new Set(OBSERVERS.concat(G.obs.map(o=>o.observer)))];
+  body=`<div class="card"><div class="ch"><div><h3>Observer dashboard</h3><span class="sub">Observations each observer has completed, by month, July 2026 to June 2027.</span></div></div><div class="tbl"><table class="rt otk"><thead><tr><th>Observer</th>${M.map(m=>`<th>${m[1]}</th>`).join('')}<th>Total</th></tr></thead><tbody>${obsv.map(ob=>{const c=M.map(m=>G.obs.filter(o=>o.observer===ob&&done(o)&&(o.date||'').startsWith(m[0])).length);return `<tr><td><b>${E(ob)}</b></td>${c.map(x=>`<td>${x||'<span class="sub">0</span>'}</td>`).join('')}<td><b>${c.reduce((a,b)=>a+b,0)}</b></td></tr>`}).join('')}</tbody></table></div></div>`}
+ if(t==='log'){const L=G.obs.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  body=`<div class="card"><div class="ch"><div><h3>Master observation log</h3><span class="sub">Every observation, planned or done. Enter it once on the form and every view above updates.</span></div><button class="btn sm navy" data-a="f3NewObs" data-n="">${ico('plus',16)} New observation</button></div>${L.length?`<div class="tbl"><table class="rt otk"><thead><tr><th>Date</th><th>Teacher</th><th>Observer</th><th>Time</th><th>Venue</th><th>Stage</th><th>Main focus</th>${FOCUS.map(f=>`<th title="${E(f[1])}">${E(FSHORT[f[0]])}</th>`).join('')}<th>Overall</th><th>Status</th><th>Follow-up</th><th>Next review</th></tr></thead><tbody>${L.map(o=>`<tr><td>${fd(o.date)}</td><td><button class="lnk" data-a="f3Open" data-n="${E(o.teacher)}" data-t="tobs">${E(o.teacher)}</button></td><td>${E(o.observer)}</td><td>${E(o.time||'')}</td><td>${E(o.venue)}</td><td>${E(o.stage)}</td><td>${E(o.focus)}</td>${FOCUS.map(f=>`<td>${o.r[f[0]]||''}</td>`).join('')}<td>${overall(o)?num(overall(o)):''}</td><td>${E(o.status||'Completed')}</td><td>${o.follow?'Yes':'No'}</td><td>${o.next?fd(o.next):overall(o)?fd(nextDue(o)):''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No observations yet.</div>'}</div>`}
+ return {eb:'Teachers',h:'Observation tracker',sub:'Paige\'s tracker, built in: teacher overview, focus averages, observer dashboard and the master log, all fed by the one observation form.',body:tabs('otk',[['ov','Teacher overview'],['focus','Focus areas'],['obs','Observer dashboard'],['log','Master log']],t)+`${(!G.obs.length||G.obs.length<4)&&!G.ex?`<div class="alert t-blue">${ico('info')}<div class="grow"><b>Only ${G.obs.length} observations so far.</b> Load example data to see how the tracker fills up.</div><button class="btn sm ghost" data-a="f3Ex">Load example data</button></div>`:''}`+body};
+};
 
 /* ---------- Themes and CPD ---------- */
 A.themes=function(){
@@ -313,10 +353,11 @@ Object.assign(ACT,{
   f3DelObs(d){G.obs=G.obs.filter(o=>o.id!==d.id);save();render();toast('Observation deleted.')},
   f3FormX(){G.form=null;render()},
   f3Rate(d){readForm();G.form.r[d.k]=+d.v;render()},
-  f3SaveObs(){readForm();const o=G.form;if(!Object.keys(o.r).length){toast('Give at least one score first.');return}const i=G.obs.findIndex(x=>x.id===o.id);if(i>=0)G.obs[i]=o;else G.obs.push(o);
+  f3SaveObs(){readForm();const o=G.form;if(!Object.keys(o.r).length&&(o.status||'Completed')==='Completed'){toast('Give at least one score first.');return}if(!o.next&&Object.keys(o.r).length)o.next=nextDue(o);if(o.status==='Follow Up Needed')o.follow=true;const i=G.obs.findIndex(x=>x.id===o.id);if(i>=0)G.obs[i]=o;else G.obs.push(o);
     if(o.follow){G.log.push({id:uid(),teacher:o.teacher,date:o.date,venue:o.venue,coordinator:o.observer,kind:'concern',area:o.focus,note:'Observation follow-up: '+(o.dev||o.focus),support:'',follow:'Check at next observation',due:o.next,status:'open',doneBy:'',outcome:'',response:''})}
     logIt(ME(),'Staff','Added observation for '+o.teacher);G.form=null;F.pp=o.teacher;F.tab.pp='tobs';save();render();toast('Saved. The profile, matrix and themes are updated.')},
   f3Mx(d){const m=G.mx[d.n]=G.mx[d.n]||{};const c=m[d.s]||{lv:0};c.lv=(c.lv+1)%4;c.d=TODAY;m[d.s]=c;save();render();toast(LV[c.lv])},
+  f3OtF(d){G.sel.otf=d.v;render()},
   f3Ind(d){const m=(G.ind=G.ind||{})[d.n]=G.ind[d.n]||{};if(m[d.i])delete m[d.i];else m[d.i]=TODAY;save();render();toast(m[d.i]?'Marked done':'Undone')},
   f3NewLog(d){G.lf={teacher:d.n,date:TODAY,venue:VEN[0]};render()},
   f3LogX(){G.lf=null;render()},
@@ -396,11 +437,14 @@ ACT.bookModal=function(){location.href='/book/'};
 /* ---------- navigation ---------- */
 const ins=(nv,after,item)=>{if(nv.some(n=>n[0]===item[0]))return;const i=nv.findIndex(n=>n[0]===after);nv.splice(i<0?nv.length:i+1,0,item)};
 [NAV.super,NAV.admin].forEach(nv=>{
-  ins(nv,'people',['themes','Themes and CPD','chart']);ins(nv,'themes',['sow','Lesson plans','doc']);
+  ins(nv,'people',['obstrack','Observation tracker','chart']);ins(nv,'obstrack',['themes','Themes and CPD','chart']);ins(nv,'themes',['sow','Lesson plans','doc']);
   ins(nv,'cust',['web','Website bookings','cal',()=>webData().bookings.filter(b=>b.status==='check').length]);ins(nv,'waitlist',['classages','Class ages','cal']);ins(nv,'movers',['retention','Retention','users']);
 });
-SHORT.web='Website';SHORT.themes='Themes';SHORT.sow='Plans';SHORT.classages='Ages';SHORT.retention='Retention';
+SHORT.obstrack='Tracker';SHORT.web='Website';SHORT.themes='Themes';SHORT.sow='Plans';SHORT.classages='Ages';SHORT.retention='Retention';
 const _r=render;render=function(sc){if(S.view==='people'&&G.form&&['admin','super'].includes(S.role)){const v=obsForm();const keep=VIEWS[S.role].people;VIEWS[S.role].people=()=>v;try{_r(sc)}finally{VIEWS[S.role].people=keep}}else _r(sc)};
 const h=window.__h0||'';if(h){const p=h.slice(1).split('-');if(VIEWS[p[0]]&&VIEWS[p[0]][p[1]]){S.role=p[0];S.view=p[1]}}
 render();
 })();
+
+/* re-draw the observation form when its type changes (new teacher guide and pathway) */
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='f3ty'&&window.__f3form)window.__f3form()});

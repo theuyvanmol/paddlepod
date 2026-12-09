@@ -109,37 +109,36 @@ function bind(e){
  e.addEventListener('change',ev=>{if(ev.target.id==='adults'){readWho();draw()}});
  document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()})}
 
-/* inline widget: week calendar of live places */
+/* inline widget: compact booking calendar (date strip + time chips) */
 function widget(host,o){
  host._o=o;host.setAttribute('data-ppw','1');
- if(host._wk==null){host._wk=0;host._v=o.venue||'';host._di=null;host._g='';host._all=false}
+ if(host._wk==null){host._wk=0;host._v=o.venue||'';host._di=null;host._g='';host._all=false;host._full=false}
  const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ const grpOk=x=>{const g=(P.STAGE(x.stage)||{}).g;return host._g==='J'?(g==='J'||g==='J+'):g===host._g};
+ const stageOk=x=>{if(!x.stage)return false;return o.stage.split(',').some(f=>f.startsWith('grp:')?(P.STAGE(x.stage)||{}).g===f.slice(4):f===x.stage)};
  const days=[];for(let i=0;i<7;i++){const off=host._wk*7+i,d=P.iso(P.addDays(off));let list=[];(host._v?[host._v]:P.VENUES).forEach(v=>P.sessions(o.kind,v,d).forEach(x=>{if(o.stage&&!stageOk(x))return;if(host._g&&!grpOk(x))return;if(off===0&&x.time<hm)return;list.push(x)}));list.sort((x,y)=>x.time<y.time?-1:x.time>y.time?1:x.venue<y.venue?-1:1);days.push({off,d,list,open:list.filter(x=>x.left>0).length})}
- function grpOk(x){const g=(P.STAGE(x.stage)||{}).g;return host._g==='J'?(g==='J'||g==='J+'):g===host._g}
- function stageOk(x){if(!x.stage)return false;return o.stage.split(',').some(f=>f.startsWith('grp:')?(P.STAGE(x.stage)||{}).g===f.slice(4):f===x.stage)}
- if(host._di==null||!days[host._di]||!days[host._di].list.length){const f=days.findIndex(d=>d.open>0);host._di=f<0?0:f}
- const MAX=5,both=!host._v,showG=o.kind==='lesson'&&!o.stage;
- const slot=x=>{const lc=x.left===0?'full':x.left<=3?'low':'ok',lt=x.left===0?'Full':x.left<=3?'Only '+x.left+' left':x.left+' places';return `<button class="ppc-s ${lc}" data-ws="${esc(x.id)}" aria-label="${x.left?'Book':'Join waiting list for'} ${esc(x.title)}, ${fmtD(x.date)} ${x.time}, ${esc(x.venue)}, ${lt}"><span class="t">${x.time}</span><span class="n">${esc(x.title)}</span>${both?`<span class="v">${esc(x.venue)}</span>`:''}<span class="pl">${lt}</span></button>`};
- const col=(d,i)=>{const dt=new Date(d.d+'T12:00:00'),today=d.off===0;return `<div class="ppc-col${today?' today':''}${i===host._di?' on':''}"><div class="ppc-h"><span>${today?'Today':dt.toLocaleDateString('en-GB',{weekday:'short'})}</span><b>${dt.getDate()}</b><small>${dt.toLocaleDateString('en-GB',{month:'short'})}</small></div><div class="ppc-l">${d.list.length?(()=>{const op=d.list.filter(x=>x.left>0),sh=(op.length?op:d.list).slice(0,MAX),rest=d.list.length-sh.length,full=d.list.length-op.length;return sh.map(slot).join('')+(rest?`<button class="ppc-more" data-wday="${d.off}">+${rest} more${full?` <small>(${full} full)</small>`:''}</button>`:'')})():'<p class="ppc-none">No sessions</p>'}</div></div>`};
- const strip=days.map((d,i)=>{const dt=new Date(d.d+'T12:00:00');return `<button class="ppc-day${i===host._di?' on':''}" data-di="${i}" aria-pressed="${i===host._di}"><span>${d.off===0?'Today':dt.toLocaleDateString('en-GB',{weekday:'short'})}</span><b>${dt.getDate()}</b><i class="${d.open?'y':''}"></i></button>`}).join('');
- const sel=days[host._di];
- const wkLbl=host._wk===0?'This week':host._wk===1?'Next week':'In 2 weeks';
- const first=new Date(days[0].d+'T12:00:00'),last=new Date(days[6].d+'T12:00:00');
- host.innerHTML=`<div class="ppw-in ppc"><div class="ppw-hd"><div><div class="e">${esc(o.eyebrow||'BOOK ONLINE')}</div><h2>${esc(o.title||'Next available')}</h2><p class="s">${esc(o.sub||'Live places. Book in two minutes, no booking fee.')}</p></div>
- <div class="ppc-ctl">${o.venue?'':`<div class="ppc-vt" role="group" aria-label="Venue">${[['','Both'],['Killingworth','Killingworth'],['Shiremoor','Shiremoor']].map(v=>`<button data-wvv="${v[0]}" class="${host._v===v[0]?'on':''}" aria-pressed="${host._v===v[0]}">${v[1]}</button>`).join('')}</div>`}
- <div class="ppc-wk"><button data-wk-="1" ${host._wk?'':'disabled'} aria-label="Previous week">‹</button><span><b>${wkLbl}</b><small>${first.getDate()} ${first.toLocaleDateString('en-GB',{month:'short'})} to ${last.getDate()} ${last.toLocaleDateString('en-GB',{month:'short'})}</small></span><button data-wk+="1" ${host._wk<2?'':'disabled'} aria-label="Next week">›</button></div></div></div>
- ${showG?`<div class="ppc-g" role="group" aria-label="Age group">${[['','All ages'],['B&T','Baby and toddler'],['PS','Pre-school'],['J','Juniors']].map(g=>`<button data-wg="${g[0]}" class="${host._g===g[0]?'on':''}" aria-pressed="${host._g===g[0]}">${g[1]}</button>`).join('')}</div>`:''}<div class="ppc-grid">${days.map(col).join('')}</div>
- <div class="ppc-mob"><div class="ppc-strip">${strip}</div><div class="ppc-dl">${sel.list.length?(host._all?sel.list:sel.list.slice(0,8)).map(slot).join('')+(!host._all&&sel.list.length>8?`<button class="ppc-all" data-wall="1">Show all ${sel.list.length} sessions</button>`:''):'<p class="ppc-none">No sessions this day. Try another day.</p>'}</div></div>
- <div class="ppc-foot"><span class="ppc-key"><span><i class="ok"></i>Places</span><span><i class="low"></i>Nearly full</span><span><i class="full"></i>Full: join the waiting list</span></span><button class="ppw-all" data-wk="${o.kind}">See all times <span aria-hidden="true">→</span></button></div></div>`;
+ if(host._di==null||!days[host._di]||!days[host._di].open){const f=days.findIndex(d=>d.open>0);host._di=f<0?0:f}
+ const both=!host._v,showG=o.kind==='lesson'&&!o.stage,sel=days[host._di];
+ const fullN=sel.list.length-sel.open,shown=host._full?sel.list:sel.list.filter(x=>x.left>0),LIM=matchMedia('(max-width:700px)').matches?5:8,cut=!host._all&&shown.length>LIM,vis=cut?shown.slice(0,LIM):shown;
+ const parts=[['Morning',x=>x.time<'12:00'],['Afternoon',x=>x.time>='12:00'&&x.time<'17:00'],['Evening',x=>x.time>='17:00']];
+ const chip=x=>{const lc=x.left===0?'full':x.left<=3?'low':'ok',lt=x.left===0?'Full':x.left<=3?x.left+' left':x.left+' places';return `<button class="ppk-c ${lc}" data-ws="${esc(x.id)}" aria-label="${x.left?'Book':'Join waiting list for'} ${esc(x.title)}, ${fmtD(x.date)} ${x.time}, ${esc(x.venue)}, ${lt}"><b>${x.time}</b><span class="n">${esc(x.title)}${both?`<small>${esc(x.venue)}</small>`:''}</span><span class="pl">${lt}</span></button>`};
+ const dayBtn=(d,i)=>{const dt=new Date(d.d+'T12:00:00');return `<button class="ppk-d${i===host._di?' on':''}${d.open?'':' none'}" data-di="${i}" aria-pressed="${i===host._di}" ${d.list.length?'':'disabled'}><span>${d.off===0?'Today':dt.toLocaleDateString('en-GB',{weekday:'short'})}</span><b>${dt.getDate()}</b><small>${d.open?d.open+' open':d.list.length?'Full':'-'}</small></button>`};
+ const sd=new Date(sel.d+'T12:00:00');
+ host.innerHTML=`<div class="ppw-in ppk"><div class="ppk-top"><div><div class="e">${esc(o.eyebrow||'BOOK ONLINE')}</div><h2>${esc(o.title||'Next available')}</h2><p class="s">${esc(o.sub||'Live places. Book in two minutes, no booking fee.')}</p></div>
+ ${o.venue?'':`<div class="ppk-vt" role="group" aria-label="Venue">${[['','Both venues'],['Killingworth','Killingworth'],['Shiremoor','Shiremoor']].map(v=>`<button data-wvv="${v[0]}" class="${host._v===v[0]?'on':''}" aria-pressed="${host._v===v[0]}">${v[1]}</button>`).join('')}</div>`}</div>
+ <div class="ppk-cal"><div class="ppk-strip"><button class="ppk-ar" data-wk-="1" ${host._wk?'':'disabled'} aria-label="Earlier dates">‹</button><div class="ppk-days">${days.map(dayBtn).join('')}</div><button class="ppk-ar" data-wk+="1" ${host._wk<2?'':'disabled'} aria-label="Later dates">›</button></div>
+ <div class="ppk-body"><div class="ppk-bh"><h3>${sd.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h3>${showG?`<div class="ppk-g" role="group" aria-label="Age group">${[['','All'],['B&T','Baby & toddler'],['PS','Pre-school'],['J','Juniors']].map(g=>`<button data-wg="${g[0]}" class="${host._g===g[0]?'on':''}" aria-pressed="${host._g===g[0]}">${g[1]}</button>`).join('')}</div>`:''}</div>
+ ${vis.length?parts.map(([n,f])=>{const l=vis.filter(f);return l.length?`<div class="ppk-p"><span class="ppk-pl">${n}</span><div class="ppk-cs">${l.map(chip).join('')}</div></div>`:''}).join(''):`<p class="ppk-none">${sel.list.length?'Everything is full this day. Pick another day, or show full classes to join a waiting list.':'No sessions this day.'}</p>`}
+ <div class="ppk-f">${cut?`<button class="ppk-lk" data-wall="1">Show all ${shown.length}</button>`:''}${fullN?`<button class="ppk-lk" data-wfull="1">${host._full?'Hide':'Show'} ${fullN} full ${fullN>1?'classes':'class'}</button>`:''}<button class="ppw-all" data-wk="${o.kind}">See all times <span aria-hidden="true">→</span></button></div></div></div></div>`;
  host.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.ws)return open({sessionId:b.dataset.ws});
-  if(b.hasAttribute('data-wk-')){host._wk=Math.max(0,host._wk-1);host._di=null;return widget(host,o)}
-  if(b.hasAttribute('data-wk+')){host._wk=Math.min(2,host._wk+1);host._di=null;return widget(host,o)}
+  if(b.hasAttribute('data-wk-')){host._wk=Math.max(0,host._wk-1);host._di=null;host._all=false;return widget(host,o)}
+  if(b.hasAttribute('data-wk+')){host._wk=Math.min(2,host._wk+1);host._di=null;host._all=false;return widget(host,o)}
   if(b.dataset.wvv!=null){host._v=b.dataset.wvv;host._di=null;return widget(host,o)}
   if(b.dataset.di!=null){host._di=+b.dataset.di;host._all=false;return widget(host,o)}
-  if(b.dataset.wg!=null){host._g=b.dataset.wg;host._di=null;return widget(host,o)}
+  if(b.dataset.wg!=null){host._g=b.dataset.wg;host._di=null;host._all=false;return widget(host,o)}
   if(b.dataset.wall){host._all=true;return widget(host,o)}
-  if(b.dataset.wday!=null)return open({kind:o.kind,venue:host._v||'Killingworth',day:+b.dataset.wday,grp:o.grp||'all',land:false});
+  if(b.dataset.wfull){host._full=!host._full;return widget(host,o)}
   if(b.dataset.wk)open({kind:b.dataset.wk,venue:host._v||o.venue||'Killingworth',grp:o.grp||'all'})}}
 window.addEventListener('pp-store',()=>{document.querySelectorAll('[data-ppw]').forEach(h=>{if(h._o)widget(h,h._o)})});
 window.PPBook={open,close,widget,isNew:()=>{try{return localStorage.getItem('pp.mode')!=='orig'}catch(e){return true}}};

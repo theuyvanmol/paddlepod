@@ -9,3 +9,7 @@
 .mx.l1{background:#EAF4FB;border-color:#B7D9EE}.mx.l2{background:#FFF5C7;border-color:#F0D56B}.mx.l3{background:#E1F3EF;border-color:#8FD2C2}.mx.l3 span{color:#1E7564;font-weight:600}
 .mx:focus-visible{outline:3px solid var(--yellow)}
 .pill.green{background:var(--green-bg);color:var(--teal-ink)}.pill.amber{background:var(--amber-bg);color:var(--amber-ink)}.pill.red{background:var(--red-bg);color:var(--red)}.pill.blue{background:var(--aqua);color:var(--navy)}.pill.grey{background:var(--bg);color:var(--muted)}.pill.purple{background:var(--purple-bg);color:var(--purple)}
+/* observation tracker */
+.otk{font-size:13px;white-space:nowrap}.otk th{font-size:12px;text-align:left;color:var(--muted,#5b7383);padding:8px 10px;border-bottom:1px solid var(--line,#e3ecf0);position:sticky;top:0;background:#fff}
+.otk td{padding:9px 10px;border-bottom:1px solid var(--line,#eef3f5)}.otk tr:hover td{background:#f7fbfc}
+.lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--navy,#00223a);cursor:pointer;text-decoration:underline;text-underline-offset:2px}

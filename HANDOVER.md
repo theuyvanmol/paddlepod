@@ -21,6 +21,13 @@ Website bookings, waiting lists, move requests and enquiries are saved in localS
 - Venue widgets say which venue; staging switch is a small collapsible "Staging" pill; `/staff/` link fixed.
 - `tests/crawl.py` (every page: 404s, JS errors, overflow) and `tests/flow.py` (booking end to end, staff and parent areas, menus, video, contact form). Run with a local server on port 8765: `python3 -m http.server 8765`, then `python3 tests/flow.py`.
 
+
+## Observation tracker and forms (9 Dec 2026)
+- Admin > Observation tracker (`account/fb3.js`, `A.obstrack`) rebuilds Paige's Observations Tracker workbook: Teacher overview (total, completed, last observed, next due, days since, status Overdue / Due soon (28 days) / Up to date / Not yet observed, average, last, B&T/PS/J/J+), Focus areas, Observer dashboard (Jul 2026 to Jun 2027) and Master log.
+- Rules copied from the workbook: overall rating = 1 if Safety is 1, otherwise the rounded average; next review = 14 days (overall 1), 42 days (2) or 182 days (3 or 4) unless a date is entered.
+- Observation form matches PaddlePod_Observation_Form.xlsx (lesson time, status Planned/Completed/Follow Up Needed/Rescheduled/Cancelled, rating labels). New teacher type uses the 9 areas and labels from new_teacher_matrix.xlsx plus the pathway (Continue supported, Developing independence, Ready for standard observation).
+- The stage-by-stage Teacher matrix (shadowed, supported, signed off) stays on each profile; the new-teacher matrix file is a rating guide, used by the New teacher observation type.
+
 ## Go-live checklist (blockers first)
 1. Shared database + staff logins (bookings only live in one browser today; /account/ is open to anyone with the link).
 2. Payments (Stripe), confirmation emails and texts.
