@@ -138,3 +138,9 @@ html,body{overflow-x:clip}.ribbon{margin:-26px 0}
 @media(max-width:600px){.hph{animation:none}.hph.a{width:70px;height:70px;top:84px;left:4%}.hph.b{width:78px;height:78px;top:80px;right:4%}.hph.b img,.hph.a img{border-width:4px}.bt{top:178px}.bt .eye{font-size:11px}}
 @media(max-width:600px){.h{gap:8px;padding:10px 12px}.h img{height:26px}.h .pill{padding:10px 16px;min-height:42px;font-size:14px}.hamb{flex-shrink:0;margin-left:0}}
 .bt{z-index:4}.bubbles{z-index:1}
+/* parent login in the header */
+.pill.ghostw{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.8);text-decoration:none;display:inline-flex;align-items:center;margin-right:10px}
+.pill.ghostw:hover{background:#fff;color:#00223a}
+@media(min-width:1041px){.h nav .plog{display:none}}
+@media(max-width:1040px){.h .pill.ghostw{margin-left:auto}.h .pill.ghostw+.pill{margin-left:0}}
+@media(max-width:520px){.h .pill.ghostw{display:none}.h .pill.ghostw+.pill{margin-left:auto}}

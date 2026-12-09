@@ -7,11 +7,15 @@ const open=o=>{if(window.PPBook&&localStorage.getItem('pp.mode')!=='orig')PPBook
 function ready(f){document.readyState!=='loading'?f():document.addEventListener('DOMContentLoaded',f)}
 ready(()=>{
  const link=document.createElement('link');link.rel='stylesheet';link.href='/extras.css';document.head.appendChild(link);
+ /* parent login: in the header on every page (next to Book now) and in the mobile menu */
+ const PL='/account/#parent-login',PU='/account/?signup=1#parent-login';
+ const ICO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+ document.querySelectorAll('.uicore-cta-wrapper').forEach(w=>{if(w.querySelector('.fx-login'))return;const a=el(`<a class="fx-login" href="${PL}" aria-label="Parent login">${ICO}<span>Parent login</span></a>`);w.insertBefore(a,w.firstChild)});
  /* mobile menu: one visible toggle, opens a panel built from the site menu */
  const tgs=[...document.querySelectorAll('.uicore-toggle.uicore-ham')];tgs.slice(1).forEach(t=>t.style.setProperty('display','none','important'));
  const ul=document.querySelector('ul.uicore-menu');
  if(tgs[0]&&ul){const items=[...ul.children].map(li=>{const a=li.querySelector(':scope>a');const subs=[...li.querySelectorAll(':scope>.sub-menu>li>a')];return a?`<li><a href="${a.getAttribute('href')}">${a.textContent.trim()}</a>${subs.length?`<ul>${subs.map(x=>`<li><a href="${x.getAttribute('href')}">${x.textContent.trim()}</a></li>`).join('')}</ul>`:''}</li>`:''}).join('');
-  const pn=el(`<div class="fx-mnav" id="fx-mnav" hidden><nav aria-label="Main menu"><ul>${items}</ul><a class="fx-mbook" href="/book/">Book now</a><p><a href="tel:01912817678">0191 281 7678</a> · <a href="mailto:hello@paddlepod.co.uk">hello@paddlepod.co.uk</a></p></nav></div>`);document.body.appendChild(pn);
+  const pn=el(`<div class="fx-mnav" id="fx-mnav" hidden><nav aria-label="Main menu"><a class="fx-mlogin" href="${PL}">${ICO} Parent login</a><ul>${items}</ul><a class="fx-mbook" href="/book/">Book now</a><p><a href="tel:01912817678">0191 281 7678</a> · <a href="mailto:hello@paddlepod.co.uk">hello@paddlepod.co.uk</a></p></nav></div>`);document.body.appendChild(pn);
   const t=tgs[0];t.setAttribute('aria-controls','fx-mnav');t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','Open menu');
   const set=o=>{pn.hidden=!o;t.classList.toggle('fx-on',o);t.setAttribute('aria-expanded',o);t.setAttribute('aria-label',o?'Close menu':'Open menu');document.documentElement.style.overflow=o?'hidden':''};
   t.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();set(pn.hidden)},true);
@@ -29,6 +33,13 @@ ready(()=>{
  if(heroes[0]&&path==='/'){const bt=heroes[0].querySelector('.pp-btns,.elementor-widget-button')||heroes[0];const wb=el('<button type="button" class="fx-watch" aria-label="Watch the PaddlePod video"><span>&#9654;</span> Watch the video</button>');
   const row=heroes[0].querySelector('.pp-btns');(row||bt).appendChild(wb);
   wb.onclick=()=>{const m=el('<div class="fx-modal" role="dialog" aria-modal="true"><div class="fx-modal-in"><button class="fx-x" aria-label="Close">&times;</button><iframe allow="autoplay; encrypted-media; fullscreen" allowfullscreen src="https://www.youtube-nocookie.com/embed/etRPnb6dcGg?autoplay=1&rel=0&modestbranding=1" title="PaddlePod video"></iframe></div></div>');document.body.appendChild(m);const x=()=>m.remove();m.onclick=e=>{if(e.target===m||e.target.classList.contains('fx-x'))x()};document.addEventListener('keydown',function k(e){if(e.key==='Escape'){x();document.removeEventListener('keydown',k)}})}}
+ /* home page: where parents log in */
+ if(path==='/'){const sec=el(`<section class="fx-acct" aria-labelledby="fx-acct-h"><div class="fx-acct-in">
+   <div class="fx-acct-t"><span class="fx-eb">Already swimming with us?</span><h2 id="fx-acct-h">Your PaddlePod account</h2>
+   <p>Log in to manage everything for your family in one place.</p>
+   <ul><li>See and change your bookings</li><li>Read progress reports and download certificates</li><li>Join waiting lists and request a class move</li><li>Update medical details, contacts and payments</li></ul></div>
+   <div class="fx-acct-b"><a class="fx-acct-in1" href="${PL}">${ICO} Parent login</a><a class="fx-acct-in2" href="${PU}">New to PaddlePod? Create an account</a><small>Booked without an account? Create one with the same email and your bookings will be easy to find.</small></div></div></section>`);
+  let tries=0;const place=()=>{const w=document.querySelector('.ppw');if(w&&w.parentNode){w.parentNode.insertBefore(sec,w.nextSibling)}else if(++tries<15){return setTimeout(place,200)}else if(foot){foot.parentNode.insertBefore(sec,foot)}};place()}
  /* trust strip + live places + help me choose + testimonials on the home page */
  if(path==='/'&&heroes[0]){
   const top=heroes[0].closest('.e-parent')||heroes[0];

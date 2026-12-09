@@ -6,6 +6,7 @@
 (function(){
 'use strict';
 const DB=window.PPDB;
+if(/[?&]signup=1/.test(location.search)&&typeof S!=='undefined'){S.loginTab='reg';if(S.view==='login')render()}
 if(!DB||!DB.live)return;
 const ROLE={parent:'parent',teacher:'teacher',coordinator:'coord',admin:'admin',super:'super'};
 const TITLE={parent:'Parent',teacher:'Teacher',coordinator:'Coordinator',admin:'Admin',super:'Super admin'};
